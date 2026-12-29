@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morsa: de la mordida a la pantalla</title>
+<meta name="description" content="Una vincha impresa en 3D para manejar la tele, el celular y la computadora con la mordida. Proyecto argentino en desarrollo.">
+<meta property="og:title" content="Morsa: de la mordida a la pantalla">
+<meta property="og:description" content="Una vincha impresa en 3D para manejar la tele, el celular y la computadora con la mordida.">
+<meta property="og:image" content="https://facuortigosa.github.io/morsa/vista.png">
+<meta property="og:locale" content="es_AR">
+<link rel="alternate" hreflang="es" href="https://facuortigosa.github.io/morsa/">
+<link rel="alternate" hreflang="en" href="https://facuortigosa.github.io/morsa/en.html">
+<meta name="theme-color" content="#060708">
+<link rel="icon" type="image/svg+xml" href="logo-icono.svg">
+<style>
+  @font-face { font-family:Next; src:url(fuentes/atkinson-next.woff2) format("woff2"); font-weight:200 800; font-display:swap; }
+  :root { --negro:#060708; --tinta:#0a0c0d; --gris:#5b6469; --linea:#d9dee1; --niebla:#a7b1b6; --raya:#2b3236; --hielo:#8fd3ff; --mar:#0a6ea8; --margen:clamp(20px,4.6vw,76px); }
+  * { box-sizing:border-box; margin:0; }
+  [hidden] { display:none !important; }
+  html { background:var(--negro); scroll-behavior:smooth; }
+  body { font:400 1.125rem/1.55 Next,system-ui,sans-serif; color:#fff; }
+  h1, h2, h3 { font-weight:300; text-wrap:balance; }
+  h1 { font-size:clamp(3rem,7.4vw,7rem); line-height:.98; letter-spacing:-.045em; }
+  h2 { font-size:clamp(2.2rem,4.5vw,4rem); line-height:1.04; letter-spacing:-.036em; }
+  h3 { font-size:1.4rem; line-height:1.2; letter-spacing:-.015em; }
+  p { text-wrap:pretty; }
+  a { color:inherit; text-underline-offset:.2em; }
+  button, input { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  ul, ol { list-style:none; padding:0; }
+  :focus-visible { outline:2px solid var(--hielo); outline-offset:4px; border-radius:6px; }
+  .blanca :focus-visible { outline-color:var(--mar); }
+  .saltar { position:fixed; left:-999px; z-index:9; background:#fff; color:#000; padding:10px 16px; }
+  .saltar:focus { left:16px; top:12px; }
+
+  #lienzo { position:fixed; inset:0; width:100%; height:100lvh; z-index:0; }
+  main, footer { position:relative; z-index:1; }
+
+  /* Barra */
+  .barra { position:fixed; inset:0 0 auto; z-index:5; display:flex; align-items:center; gap:14px; padding:18px var(--margen); color:#fff; pointer-events:none; transition:color .25s; }
+  .barra > * { pointer-events:auto; }
+  .barra::before { content:''; position:absolute; inset:0 0 -34px; z-index:-1; background:linear-gradient(#060708 20%,#06070800); opacity:.85; transition:opacity .25s; }
+  .barra.clara { color:var(--tinta); } .barra.clara::before { inset:0; background:#fffffff2; opacity:1; }
+  .marca { display:flex; align-items:center; gap:12px; text-decoration:none; font-size:1.3rem; letter-spacing:-.02em; margin-right:auto; }
+  .marca svg { width:40px; height:40px; }
+  .pastilla { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:10px 24px; border-radius:999px; border:1px solid currentColor; background:none; text-decoration:none; line-height:1.2; transition:background .2s,color .2s; }
+  .pastilla:hover { background:#ffffff1f; }
+  .blanca .pastilla:hover, .barra.clara .pastilla:hover { background:#0000000f; }
+  .pastilla.llena { background:#fff; color:#000; border-color:#fff; }
+  .pastilla.llena:hover { background:#dfe9ee; }
+  .idioma { min-width:44px; min-height:48px; display:grid; place-items:center; text-decoration:none; }
+  .idioma:hover { text-decoration:underline; }
+  .redondo { width:48px; height:48px; padding:0; flex:none; }
+  .redondo svg { width:20px; height:20px; }
+
+  dialog { border:0; padding:0; margin:0 0 0 auto; width:min(440px,100%); max-width:none; height:100dvh; max-height:none; background:#fff; color:var(--tinta); }
+  dialog::backdrop { background:#000a; }
+  dialog nav { padding:88px 40px 40px; display:grid; gap:4px; }
+  dialog nav a { font-size:1.9rem; font-weight:300; letter-spacing:-.03em; text-decoration:none; padding:8px 0; }
+  dialog nav a:hover { color:var(--mar); }
+  dialog .pastilla { position:absolute; top:18px; right:24px; }
+
+  /* Etapas 3D */
+  .etapa { position:relative; }
+  .panel { min-height:100svh; padding:110px var(--margen); display:flex; flex-direction:column; justify-content:center; cursor:grab; touch-action:pan-y; }
+  .panel:active { cursor:grabbing; }
+  .texto { width:min(31rem,100%); cursor:auto; }
+  .texto h2 + p, .texto h1 + p { margin-top:22px; }
+  .texto p { color:#d5dce0; max-width:29rem; }
+  .texto p + p { margin-top:14px; }
+  .portada { justify-content:flex-end; padding-bottom:clamp(40px,7vh,84px); }
+  .portada .texto { width:min(48rem,100%); }
+  .portada p { font-size:1.3rem; line-height:1.45; max-width:33rem; }
+  .fila { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
+  .portada .pie { font-size:1rem; color:var(--niebla); margin-top:26px; }
+  .girar { position:fixed; right:var(--margen); bottom:26px; z-index:4; display:flex; gap:10px; opacity:0; visibility:hidden; transition:opacity .25s; }
+  .en-3d .girar { opacity:1; visibility:visible; }
+  .girar .pastilla { background:#060708b0; border-color:#ffffff59; }
+
+  /* Secciones blancas */
+  .blanca { background:#fff; color:var(--tinta); padding:clamp(88px,13vw,176px) var(--margen); }
+  .grande { font-weight:300; font-size:clamp(1.7rem,3.3vw,3rem); line-height:1.18; letter-spacing:-.03em; max-width:25em; text-wrap:pretty; }
+  .dos { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:32px 64px; }
+  .manifiesto .detalle { margin-top:clamp(48px,7vw,96px); }
+  .manifiesto .detalle p { max-width:38rem; } .manifiesto .detalle p + p { margin-top:1em; }
+  .cifras { display:grid; grid-template-columns:repeat(4,1fr); gap:32px; margin-top:clamp(56px,8vw,112px); }
+  .cifras div { border-top:1px solid var(--tinta); padding-top:14px; }
+  .cifras dt { color:var(--gris); }
+  .cifras dd { margin:0; font-weight:300; font-size:clamp(2.6rem,5.6vw,5rem); line-height:1; letter-spacing:-.05em; order:-1; }
+  .cifras div { display:flex; flex-direction:column; gap:10px; }
+
+  /* Demo */
+  .demo .texto { width:min(35rem,100%); }
+  .tele { background:#0d1012; border:1px solid var(--raya); border-radius:14px; aspect-ratio:16/8.4; margin-top:26px; padding:16px; overflow:hidden; display:flex; }
+  #grilla { flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:1fr 1fr; gap:12px; }
+  #grilla li { border-radius:7px; padding:9px 10px; display:flex; align-items:flex-end; font-size:1rem; line-height:1.1; color:#fff; }
+  #grilla .foco { outline:3px solid var(--hielo); outline-offset:3px; }
+  .t0{background:linear-gradient(160deg,#27405a,#101c2a)}.t1{background:linear-gradient(160deg,#1f5a55,#0c2523)}.t2{background:linear-gradient(160deg,#6a5333,#2a2013)}.t3{background:linear-gradient(160deg,#513a5e,#201626)}
+  .t4{background:linear-gradient(160deg,#4c5b66,#1b2227)}.t5{background:linear-gradient(160deg,#2f5b38,#122616)}.t6{background:linear-gradient(160deg,#7a4436,#301a14)}.t7{background:linear-gradient(160deg,#36418a,#141936)}
+  #pelicula { flex:1; display:flex; flex-direction:column; justify-content:flex-end; gap:8px; }
+  #peli-titulo { font-weight:300; font-size:2rem; letter-spacing:-.03em; line-height:1.1; }
+  #pelicula p { color:#d5dce0; } #peli-sub { min-height:1.55em; margin-bottom:auto; }
+  .riel { height:4px; background:#ffffff2e; border-radius:2px; overflow:hidden; }
+  .riel i { display:block; height:100%; background:var(--hielo); transform-origin:left; transform:scaleX(0); }
+  .bocas { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+  .bocas button { min-height:68px; border-radius:14px; border:1px solid #ffffff59; background:#0d1012; line-height:1.2; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .bocas small { display:block; font-size:1rem; color:var(--niebla); }
+  .bocas button.activo { background:var(--hielo); color:#000; border-color:var(--hielo); } .bocas button.activo small { color:#0b3047; }
+  .respuesta { display:flex; justify-content:space-between; gap:16px; margin-top:14px; align-items:baseline; }
+  .texto .respuesta p { margin:0; }
+  #comando { font-size:1.35rem; color:#fff; }
+
+  /* Fabricacion */
+  #impresion { min-height:340svh; }
+  #impresion .panel { position:sticky; top:0; }
+  .lectura { margin-top:34px; display:flex; align-items:baseline; gap:10px; font-variant-numeric:tabular-nums; }
+  .lectura strong { font-weight:300; font-size:clamp(3.4rem,7vw,6rem); line-height:1; letter-spacing:-.05em; min-width:2.1em; }
+  #impresion .riel { margin:16px 0; }
+  #impresion-estado { min-height:3.1em; }
+
+  /* Ensayos */
+  .vidrio { cursor:auto; }
+  .fichas { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:28px; border:1px solid var(--raya); border-radius:999px; padding:4px; background:#0d1012; }
+  .fichas button { border:0; background:none; border-radius:999px; min-height:44px; padding:6px 4px; color:#d5dce0; }
+  .fichas button[aria-pressed=true] { background:#fff; color:#000; }
+  .control { margin-top:28px; }
+  .control label { display:flex; justify-content:space-between; align-items:baseline; gap:16px; }
+  .control output { font-size:1.9rem; font-weight:300; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:44px; background:none; cursor:pointer; margin:0; }
+  input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:var(--pista,#ffffff4d); }
+  input[type=range]::-moz-range-track { height:4px; border-radius:2px; background:var(--pista,#ffffff4d); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:28px; height:28px; margin-top:-12px; border-radius:50%; background:#fff; border:0; }
+  input[type=range]::-moz-range-thumb { width:28px; height:28px; border-radius:50%; background:#fff; border:0; }
+  .medidas { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:14px; }
+  .medidas div { border-top:1px solid var(--raya); padding-top:10px; display:flex; flex-direction:column-reverse; justify-content:flex-end; }
+  .medidas dt { color:var(--niebla); font-size:1rem; line-height:1.3; } .medidas dd { margin:0; font-size:1.5rem; font-weight:300; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .texto #ensayo-aviso { margin-top:18px; color:#fff; min-height:1.6em; } .texto #ensayo-aviso.mal { color:#ff8f86; }
+  .escala { display:flex; align-items:center; gap:12px; margin-top:14px; color:var(--niebla); font-size:1rem; }
+  .escala i { flex:1; height:8px; border-radius:4px; background:linear-gradient(90deg,#5d6f7b,#5f9fc6 12%,#8fe0d0 30%,#f3e27a 50%,#f79a3e 72%,#e5322d); }
+  .tilde { display:inline-flex; gap:10px; align-items:center; margin-top:14px; cursor:pointer; min-height:44px; } .tilde input { width:22px; height:22px; accent-color:var(--hielo); }
+  .texto .nota { font-size:1rem; color:var(--niebla); margin-top:14px; }
+  #empuje { --pista:linear-gradient(90deg,#ffffff4d 73.3%,var(--hielo) 73.3%); }
+
+  /* Estado */
+  .lista { border-top:1px solid var(--tinta); }
+  .lista li { display:grid; grid-template-columns:1fr auto; gap:20px; padding:17px 0; border-bottom:1px solid var(--linea); }
+  .lista span { color:var(--gris); text-align:right; } .lista .hecho span { color:var(--mar); }
+  .alto { margin-top:clamp(88px,12vw,160px); }
+  .riesgos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px 56px; }
+  .riesgos p { color:var(--gris); margin-top:8px; }
+  .nombre { padding-top:0; }
+  .nombre svg { width:clamp(170px,24vw,330px); height:auto; }
+
+  .participar { background:var(--negro); padding:clamp(88px,13vw,176px) var(--margen) clamp(64px,8vw,110px); }
+  .roles { display:grid; grid-template-columns:repeat(4,1fr); gap:36px 32px; margin:clamp(48px,6vw,84px) 0; }
+  .roles li { border-top:1px solid #ffffff73; padding-top:16px; } .roles p { color:#c3ccd1; margin-top:10px; }
+  #contacto { display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; max-width:none; } #contacto .pastilla { font-size:1.25rem; font-weight:400; letter-spacing:-.01em; min-height:58px; padding:12px 32px; } #contacto span { overflow-wrap:anywhere; }
+  footer { background:var(--negro); border-top:1px solid var(--raya); padding:28px var(--margen) 40px; color:var(--niebla); font-size:1rem; display:flex; flex-wrap:wrap; gap:8px 32px; justify-content:space-between; }
+
+  .sin-3d #lienzo, .sin-3d .girar { display:none; }
+  .sin-3d .portada { background:url(vista.png) right center/cover; }
+
+  @media (max-width:860px) {
+    .marca span { font-size:1.2rem; }
+    .barra::before { inset:0 0 -20px; background:linear-gradient(#060708 72%,#06070800); opacity:1; }
+    .panel { padding:44svh var(--margen) 56px; justify-content:flex-end; background:linear-gradient(#0000 30svh,var(--negro) 47svh); }
+    .portada { padding-bottom:40px; background:linear-gradient(#0000 30%,#060708d9 56%); }
+    #impresion .panel { min-height:100svh; }
+    .texto { width:100%; }
+    .dos, .riesgos { grid-template-columns:minmax(0,1fr); }
+    .cifras, .roles { grid-template-columns:repeat(2,1fr); }
+    .girar { bottom:auto; top:80px; right:16px; flex-direction:column; }
+    #grilla { gap:9px; } #grilla li { padding:6px; font-size:.95rem; }
+    .tele { padding:12px; }
+  }
+  @media (max-width:520px) { .roles { grid-template-columns:minmax(0,1fr); } .barra { gap:8px; } .barra .pastilla { padding:10px 18px; } .barra .redondo { padding:0; } }
+  @media (max-width:410px) { .barra { gap:4px; } .marca span { display:none; } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+</style>
+</head>
+<body>
+<a class="saltar" href="#que-es">Ir al contenido</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="morsa" viewBox="0 0 64 64"><mask id="colmillos" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><g fill="#000"><circle cx="24.8" cy="17.5" r="2"/><circle cx="39.2" cy="17.5" r="2"/><path d="M29.7 23.200h4.600c1.2 0 1.7 1.3.9 2.200l-2.1 2.200a1.5 1.5 0 0 1-2.2 0l-2.1-2.200c-.8-.9-.3-2.2.9-2.200Z"/><path d="M19.7 40h6.200v6.600a3.1 3.1 0 0 1-6.2 0Z"/><path d="M38.1 40h6.200v14.600a3.1 3.1 0 0 1-6.2 0Z"/></g><path d="M13.5 31.500C14.5 42.5 27.5 43.5 32 34.500C36.5 43.5 49.5 42.5 50.5 31.5" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></mask><path mask="url(#colmillos)" fill="currentColor" d="M32 3C42.5 3 48.3 9.8 50 19C51.3 26.2 61 33.5 61 49.500C61 53.3 60.4 56.7 59.6 59.300C59.1 60.9 57.7 62 56 62H8C6.3 62 4.9 60.9 4.4 59.300C3.6 56.7 3 53.3 3 49.500C3 33.5 12.7 26.2 14 19C15.7 9.8 21.5 3 32 3Z"/></symbol></svg>
+<canvas id="lienzo" aria-hidden="true"></canvas>
+
+<header class="barra">
+  <a class="marca" href="#inicio" aria-label="Morsa, inicio">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#morsa"/></svg>
+    <span>Morsa</span>
+  </a>
+  <a class="pastilla" href="#participar">Participar</a>
+  <a class="idioma" href="en.html" hreflang="en" lang="en" aria-label="Read in English">EN</a>
+  <button class="pastilla redondo" id="abrir-menu" aria-label="Abrir el menú"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 7h16M2 13h16"/></svg></button>
+</header>
+<dialog id="menu" aria-label="Menú">
+  <button class="pastilla">Cerrar</button>
+  <nav>
+    <a href="#como">Cómo funciona</a><a href="#demo">Demo</a><a href="#fabricacion">Fabricación</a><a href="#ensayos">Ensayos</a><a href="#iman">Soltado</a><a href="#estado">Estado</a><a href="#seguridad">Seguridad</a><a href="#participar">Participar</a>
+  </nav>
+</dialog>
+<div class="girar" role="group" aria-label="Girar el modelo">
+  <button class="pastilla redondo" data-girar="-40" aria-label="Girar hacia la izquierda"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 3v4h4M5.3 7A6.5 6.5 0 1 1 3.5 11"/></svg></button>
+  <button class="pastilla redondo" data-girar="40" aria-label="Girar hacia la derecha"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 3v4h-4M14.7 7A6.5 6.5 0 1 0 16.5 11"/></svg></button>
+</div>
+
+<main>
+  <section class="etapa" id="inicio">
+    <div class="panel portada" data-toma="portada">
+      <div class="texto">
+        <h1>De la mordida a la pantalla</h1>
+        <p>Morsa es una vincha para que las personas que no pueden usar las manos manejen la tele, el celular y la computadora con la boca.</p>
+        <div class="fila"><a class="pastilla llena" href="#demo">Probar la demo</a><a class="pastilla" href="#como">Cómo funciona</a></div>
+        <p class="pie">Prototipo en desarrollo. Todavía no se fabricó.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="blanca manifiesto" id="que-es">
+    <p class="grande">Poner una película. Contestar un mensaje. Bajar el volumen. Para quien no puede mover los brazos, cada una de esas cosas depende de otra persona.</p>
+    <div class="dos detalle">
+      <h2>Que vuelva a ser una decisión propia</h2>
+      <div>
+        <p>Ya existe tecnología para manejar un equipo con la boca. <a href="https://gagadget.com/en/719504-mouthpad-is-a-tongue-controlled-trackpad-that-just-went-on-sale-for-1400-amp/">MouthPad</a>, que se usa con la lengua, cuesta 1.400 dólares.</p>
+        <p>Morsa busca el mismo objetivo por otro camino: piezas que se imprimen en cualquier taller, una placa electrónica de bajo costo y repuestos fáciles de conseguir.</p>
+      </div>
+    </div>
+    <dl class="cifras">
+      <div><dt>piezas impresas</dt><dd>7</dd></div>
+      <div><dt>gramos de plástico</dt><dd>152</dd></div>
+      <div><dt>comandos con dos sensores</dt><dd>6</dd></div>
+      <div><dt>baterías cerca de la boca</dt><dd>0</dd></div>
+    </dl>
+  </section>
+
+  <section class="etapa" id="como">
+    <div class="panel" data-toma="morder"><div class="texto"><h2>Dos lazos de silicona, uno de cada lado</h2><p>Al morder un lazo, sube la presión del aire que tiene adentro. A la boca solo llegan silicona y un cordón de seguridad.</p></div></div>
+    <div class="panel" data-toma="aire"><div class="texto"><h2>El aire lleva la señal</h2><p>La presión viaja por un tubito a lo largo del brazo hasta la caja, lejos de la boca y de la saliva.</p></div></div>
+    <div class="panel" data-toma="caja"><div class="texto"><h2>La caja entiende la mordida</h2><p>Dos sensores y una placa ESP32-C3 reconocen el lado y la duración. Ignoran los roces y la mandíbula apretada.</p><p>Se conecta por Bluetooth y cualquier equipo la ve como un teclado común.</p></div></div>
+  </section>
+
+  <section class="etapa demo" id="demo">
+    <div class="panel" data-toma="demo">
+      <div class="texto vidrio">
+        <h2>Probala</h2>
+        <p>Mantené un botón y soltalo. Una mordida corta y una larga dicen cosas distintas.</p>
+        <div class="tele" role="img" aria-label="Tele de prueba">
+          <ul id="grilla"></ul>
+          <div id="pelicula" hidden><p id="peli-sub"></p><div id="peli-titulo"></div><p id="peli-estado"></p><div class="riel"><i id="peli-barra"></i></div></div>
+        </div>
+        <div class="bocas">
+          <button data-muerde="izq">Izquierda<small>tecla A</small></button>
+          <button data-muerde="centro">Los dos<small>A + L</small></button>
+          <button data-muerde="der">Derecha<small>tecla L</small></button>
+        </div>
+        <div class="respuesta"><p id="comando" aria-live="polite">Esperando una mordida</p><p><a href="simulador.html">Simulador completo</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blanca">
+    <div class="dos">
+      <h2>Seis comandos y una pausa</h2>
+      <ul class="lista">
+        <li>Izquierda o derecha, corta<span>Izquierda, derecha</span></li>
+        <li>Izquierda o derecha, larga<span>Arriba, abajo</span></li>
+        <li>Los dos lados, corta<span>OK</span></li>
+        <li>Los dos lados, larga<span>Volver</span></li>
+        <li>Los dos lados, 3 segundos<span>Pausa, para hablar tranquilo</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="etapa" id="fabricacion">
+    <div id="impresion" data-toma="imprimir">
+      <div class="panel">
+        <div class="texto">
+          <h2>Se imprime en un taller cualquiera</h2>
+          <div class="lectura"><strong id="altura">0,0</strong><span>mm de altura</span></div>
+          <div class="riel"><i id="impresion-barra"></i></div>
+          <p id="impresion-estado"></p>
+        </div>
+      </div>
+    </div>
+    <div class="panel" data-toma="armar1"><div class="texto"><h2>La vincha se adapta a cada cabeza</h2><p>Una tira de espuma apoya sobre la frente y un elástico ajusta atrás.</p></div></div>
+    <div class="panel" data-toma="armar2"><div class="texto"><h2>La electrónica entra en la caja</h2><p>La placa y los sensores van adentro. La caja baja por un riel y queda colgada de la vincha, sin tornillos.</p></div></div>
+    <div class="panel" data-toma="armar3"><div class="texto"><h2>El brazo busca la altura de la boca</h2><p>Dos tornillos con tuercas que no se aflojan. Los canales de los costados guardan los tubitos.</p></div></div>
+    <div class="panel" data-toma="armar4"><div class="texto"><h2>Una traba aprieta la silicona</h2><p>Por dentro de cada lazo corre un cordón anudado afuera. Está pensado para retener los pedazos si algo se corta.</p></div></div>
+    <div class="panel" data-toma="armar5"><div class="texto"><h2>La boquilla llega con un imán</h2><p>No lleva tornillos: se apoya y queda. Así también puede soltarse.</p></div></div>
+  </section>
+
+  <section class="etapa" id="ensayos">
+    <div class="panel" data-toma="ensayo">
+      <div class="texto vidrio">
+        <h2>Tirá hasta el límite</h2>
+        <p id="ensayo-texto"></p>
+        <div class="fichas" role="group" aria-label="Pieza">
+          <button data-pieza="brazo" aria-pressed="true">Brazo</button><button data-pieza="soporte" aria-pressed="false">Soporte</button><button data-pieza="boquilla" aria-pressed="false">Boquilla</button><button data-pieza="caja" aria-pressed="false">Caja</button>
+        </div>
+        <div class="control">
+          <label for="fuerza">Fuerza del tirón<output id="fuerza-valor" for="fuerza">2,0 kg</output></label>
+          <input type="range" id="fuerza" min="0" max="160" step="1" value="20">
+        </div>
+        <dl class="medidas">
+          <div><dt>margen antes de romper</dt><dd id="margen">–</dd></div>
+          <div><dt>se dobla</dt><dd id="dobla">–</dd></div>
+          <div><dt>límite calculado</dt><dd id="limite">–</dd></div>
+        </dl>
+        <p id="ensayo-aviso" aria-live="polite">Cargando el ensayo…</p>
+        <div class="escala"><span>Sin esfuerzo</span><i></i><span>Límite</span></div>
+        <label class="tilde"><input type="checkbox" id="exagerar" checked>Exagerar la deformación 6 veces</label>
+        <p class="nota">Son resultados de una simulación con 2 kg, llevados en proporción a otras fuerzas. Falta comprobarlos con piezas impresas.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="etapa" id="iman">
+    <div class="panel" data-toma="soltar">
+      <div class="texto vidrio">
+        <h2>Se suelta con la lengua</h2>
+        <p>Quien usa Morsa no puede sacársela con las manos. Por eso la boquilla cede con un empujón suave.</p>
+        <div class="control">
+          <label for="empuje">Empuje de la lengua<output id="empuje-valor" for="empuje">0 g</output></label>
+          <input type="range" id="empuje" min="0" max="150" step="1" value="0">
+        </div>
+        <p id="iman-estado" aria-live="polite"></p>
+        <button class="pastilla" id="reponer" style="margin-top:18px" hidden>Volver a colocarla</button>
+        <p class="nota">En la simulación se soltó con 110 a 150 gramos, según el caso. Falta medirlo con una pieza real.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="blanca" id="estado">
+    <div class="dos">
+      <h2>Dónde estamos</h2>
+      <ul class="lista">
+        <li class="hecho">Reglas de mordida<span>Probadas en el simulador</span></li>
+        <li class="hecho">Diseño 3D<span>Ensayado en simulación</span></li>
+        <li class="hecho">Programa de la placa<span>Escrito, falta probarlo</span></li>
+        <li>Prueba con teles reales<span>Pendiente</span></li>
+        <li>Primera impresión<span>Buscamos impresora</span></li>
+        <li>Sensor de presión<span>Por elegir</span></li>
+        <li>Revisión de profesionales de la salud<span>Pendiente</span></li>
+      </ul>
+    </div>
+    <div class="dos alto" id="seguridad">
+      <h2>Todavía no se puede usar en la boca</h2>
+      <div>
+        <p class="grande" style="font-size:clamp(1.4rem,2.2vw,2rem)">Nadie probó Morsa con una persona. Estos son los riesgos que más nos importan y lo que falta comprobar.</p>
+        <ul class="riesgos" style="margin-top:44px">
+          <li><h3>Que se corte un lazo</h3><p>Un cordón interno debería retener los pedazos. Hay que cortarlo a propósito y tirar.</p></li>
+          <li><h3>Que no se pueda soltar</h3><p>El imán debería ceder con menos de 200 gramos. Hay que medirlo con balanza.</p></li>
+          <li><h3>Que se trague un imán</h3><p>Van encerrados en el plástico. Hay que probar que la pieza aguante caídas.</p></li>
+          <li><h3>Que afecte un implante</h3><p>Los imanes pueden interferir con marcapasos y otros implantes. Siempre hará falta consultar al médico.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="blanca nombre">
+    <div class="dos" style="align-items:center">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#morsa"/></svg>
+      <p class="grande">Se llama Morsa por sus dos lazos, que asoman como colmillos. Y porque se maneja con mordidas cortas y largas, como las señales del código morse.</p>
+    </div>
+  </section>
+
+  <section class="participar" id="participar">
+    <h2>Hace falta más gente</h2>
+    <ul class="roles">
+      <li><h3>Una impresora 3D</h3><p>Para una maqueta de siete piezas, solo para mostrar. Puede ser en PLA y con poco relleno.</p></li>
+      <li><h3>Tu experiencia</h3><p>Si no podés usar las manos, o acompañás a alguien que no puede, contanos qué te serviría.</p></li>
+      <li><h3>Una mirada clínica</h3><p>Odontólogos, fonoaudiólogos y terapistas ocupacionales que digan qué está mal.</p></li>
+      <li><h3>Manos técnicas</h3><p>Electrónica, sensores de presión, diseño 3D y pruebas con distintas teles.</p></li>
+    </ul>
+    <p id="contacto" class="grande"><noscript>Activá JavaScript para ver el contacto.</noscript></p>
+  </section>
+</main>
+<footer><span>Hecho en Argentina por Facu Ortigosa</span><span>Actualizado el 29 de diciembre de 2026</span></footer>
+
+<script>
+  // El mail se arma acá para que lo lean menos robots de correo basura.
+  // Para usar un formulario: const CONTACTO = 'https://forms.gle/...';
+  const MAIL = ['facu_ortigosa', 'hotmail.com'].join('@');
+  const CONTACTO = `mailto:${MAIL}?subject=${encodeURIComponent('Quiero ayudar con Morsa')}`;
+  const lugar = document.getElementById('contacto');
+  const boton = Object.assign(document.createElement('a'), { className: 'pastilla llena', href: CONTACTO, textContent: 'Escribinos' });
+  const texto = Object.assign(document.createElement('span'), { textContent: MAIL });
+  lugar.replaceChildren(boton, texto);
+</script>
+<script src="modelo.js"></script>
+<script src="visor.js"></script>
+</body>
+</html>

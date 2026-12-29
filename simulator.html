@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bite simulator</title>
+<style>
+  :root { --fondo:#eef1ee; --tinta:#17231f; --suave:#5a6962; --linea:#c9d2cc; --acento:#0b6e4f; --tv:#101614; --foco:#ffd166; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--fondo); color:var(--tinta); font:16px/1.5 system-ui,sans-serif; padding:24px 16px 40px; }
+  main { max-width:1080px; margin:auto; display:grid; gap:20px; grid-template-columns:minmax(0,1fr) 290px; }
+  header { grid-column:1/-1; }
+  h1 { font-size:1.6rem; line-height:1.2; }
+  h2 { font-size:1rem; margin-bottom:8px; }
+  header p { color:var(--suave); max-width:65ch; margin-top:4px; }
+  kbd { border:1px solid var(--linea); border-bottom-width:3px; border-radius:5px; padding:0 7px; background:#fff; font:600 .9em ui-monospace,monospace; color:var(--tinta); }
+
+  #tv { background:var(--tv); color:#f2f5f3; border-radius:12px; aspect-ratio:16/10; padding:20px; position:relative; overflow:hidden; border:6px solid #000; }
+  .fila { margin-bottom:12px; }
+  .fila p { font-size:.85rem; color:#aab8b1; margin-bottom:5px; }
+  .tapas { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  .tapa { aspect-ratio:16/11; border-radius:6px; padding:7px; display:flex; align-items:flex-end; font-size:.8rem; font-weight:600; line-height:1.15; }
+  .foco { outline:4px solid var(--foco); outline-offset:2px; }
+  #video { position:absolute; inset:0; padding:20px; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; }
+  #estado { position:absolute; top:20px; left:20px; font-weight:600; }
+  #sub { text-align:center; font-size:1.1rem; min-height:1.6em; }
+  #barra { height:6px; background:#ffffff40; border-radius:3px; }
+  #barra i { display:block; height:100%; background:var(--foco); border-radius:3px; }
+  .botones { display:flex; gap:12px; flex-wrap:wrap; }
+  .botones span, .menu span { background:#26332e; padding:7px 14px; border-radius:6px; font-size:.9rem; }
+  .menu { position:absolute; right:24px; bottom:96px; display:grid; gap:10px; }
+  #velo { position:absolute; inset:0; background:#000c; display:grid; place-content:center; text-align:center; padding:20px; font-size:1.2rem; }
+  [hidden] { display:none !important; }
+
+  #boca { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+  #boca button { font:600 1rem system-ui,sans-serif; padding:14px 6px; border:2px solid var(--linea); border-radius:10px; background:#fff; color:var(--tinta); touch-action:none; user-select:none; cursor:pointer; }
+  #boca button.on { background:var(--acento); border-color:var(--acento); color:#fff; }
+  #boca small { display:block; font-weight:400; }
+  #aviso { margin-top:12px; min-height:1.6em; font-weight:600; }
+
+  aside { display:grid; gap:20px; align-content:start; }
+  ol { padding-left:1.3em; }
+  li { margin-bottom:4px; }
+  li.ok { color:var(--acento); font-weight:600; }
+  li.ok::after { content:" ✓"; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  td, th { text-align:left; padding:5px 4px; border-bottom:1px solid var(--linea); font-weight:400; }
+  thead th { color:var(--suave); }
+  #datos { font-variant-numeric:tabular-nums; margin-top:8px; }
+  label { display:block; font-size:.9rem; margin-bottom:8px; }
+  input[type=range] { width:100%; accent-color:var(--acento); }
+  #otra { font:600 .9rem system-ui,sans-serif; padding:8px 14px; margin-top:10px; border:1px solid var(--linea); border-radius:8px; background:#fff; color:var(--tinta); cursor:pointer; }
+  @media (max-width:820px) { main { grid-template-columns:minmax(0,1fr); } #tv { padding:12px; } .tapa { font-size:.65rem; padding:4px; } .tapas { gap:7px; } }
+</style>
+<link rel="icon" type="image/svg+xml" href="logo-icono.svg"><style>
+  @font-face { font-family:Next; src:url(fuentes/atkinson-next.woff2) format("woff2"); font-weight:200 800; }
+  :root { --fondo:#fff; --tinta:#0a0c0d; --suave:#5b6469; --linea:#d9dee1; --acento:#0a6ea8; --tv:#060708; --foco:#8fd3ff; }
+  body { font-family:Next,system-ui,sans-serif; } h1 { font-weight:300; font-size:2.4rem; letter-spacing:-.03em; } h2 { font-weight:500; }
+  #boca button { border-radius:999px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p style="margin:0 0 16px"><a href="en.html" style="color:inherit;display:inline-flex;align-items:center;gap:12px"><img src="logo.svg" alt="" width="40" height="40">Back to Morsa</a></p>
+    <h1>Bite simulator</h1>
+    <p>Hold <kbd>A</kbd> to bite on the left, <kbd>L</kbd> for the right, and both together for the center. The command is sent when you let go.</p>
+  </header>
+
+  <section>
+    <div id="tv">
+      <div id="inicio"></div>
+      <div id="video" hidden>
+        <div id="estado"></div>
+        <div id="sub"></div>
+        <div class="menu" id="menu"></div>
+        <div id="barra"><i></i></div>
+        <div class="botones" id="controles"></div>
+      </div>
+      <div id="velo" hidden>Device paused.<br>Bite center for 3 seconds to resume.</div>
+    </div>
+    <div id="boca">
+      <button data-l="1">Left<small>A key</small></button>
+      <button data-l="1" data-r="1">Center<small>A + L</small></button>
+      <button data-r="1">Right<small>L key</small></button>
+    </div>
+    <p id="aviso" aria-live="polite"></p>
+  </section>
+
+  <aside>
+    <section>
+      <h2>Test</h2>
+      <ol id="mision"></ol>
+      <p id="datos"></p>
+      <button id="otra">Start over</button>
+    </section>
+    <section>
+      <h2>Commands</h2>
+      <table>
+        <thead><tr><th>Bite</th><th>Short</th><th>Long</th></tr></thead>
+        <tr><td>Left</td><td>←</td><td>↑</td></tr>
+        <tr><td>Right</td><td>→</td><td>↓</td></tr>
+        <tr><td>Center</td><td>OK</td><td>Back</td></tr>
+        <tr><td>Center 3 s</td><td colspan="2">Pause the device</td></tr>
+      </table>
+    </section>
+    <section>
+      <h2>Adjust for each person</h2>
+      <label>Long bite from <b id="vl"></b><input type="range" id="larga" min="300" max="1500" step="50"></label>
+      <label>Ignore under <b id="vr"></b><input type="range" id="ruido" min="20" max="250" step="10"></label>
+    </section>
+  </aside>
+</main>
+
+<script id="logica">
+// Convierte dos sensores de mordida (izquierdo y derecho) en comandos.
+// Morder con los dos lados a la vez = centro. No depende del navegador,
+// asi se puede pasar igual a la placa.
+const TIEMPOS = {
+  ruido: 80,      // menos que esto se ignora (tragar, roce)
+  larga: 600,     // desde aca la mordida es larga
+  pausa: 3000,    // centro sostenido: pausa o reactiva
+  hueco: 60,      // un corte mas breve que esto no termina la mordida
+};
+
+const COMANDOS = {
+  izquierda: { corta: 'IZQUIERDA', larga: 'ARRIBA' },
+  derecha:   { corta: 'DERECHA',   larga: 'ABAJO' },
+  centro:    { corta: 'OK',        larga: 'VOLVER' },
+};
+
+class DetectorDeGestos {
+  constructor(tiempos = {}) {
+    this.t = { ...TIEMPOS, ...tiempos };
+    this.pausado = false;
+    this.gesto = null;
+  }
+
+  // Llamar seguido con el estado de cada sensor y la hora en ms.
+  // Devuelve un comando al soltar, o null.
+  actualizar(izq, der, ahora) {
+    if (izq || der) {
+      if (!this.gesto) this.gesto = { inicio: ahora, izq: false, der: false, juntos: false };
+      const g = this.gesto;
+      g.izq = g.izq || izq;
+      g.der = g.der || der;
+      g.juntos = g.juntos || (izq && der);
+      g.ultimo = ahora;
+      return null;
+    }
+    if (!this.gesto || ahora - this.gesto.ultimo < this.t.hueco) return null;
+    const g = this.gesto;
+    this.gesto = null;
+    return this.clasificar(g);
+  }
+
+  lado(g) {
+    if (g.juntos) return 'centro';
+    if (g.izq && g.der) return null; // un lado y despues el otro: ambiguo
+    return g.izq ? 'izquierda' : 'derecha';
+  }
+
+  clasificar(g) {
+    const duracion = g.ultimo - g.inicio;
+    const lado = this.lado(g);
+    if (duracion < this.t.ruido || !lado) return null;
+    if (duracion >= this.t.pausa) {
+      if (lado !== 'centro') return null; // mandibula apretada: no hacer nada
+      this.pausado = !this.pausado;
+      return this.pausado ? 'PAUSA' : 'REACTIVAR';
+    }
+    if (this.pausado) return null;
+    return COMANDOS[lado][duracion >= this.t.larga ? 'larga' : 'corta'];
+  }
+
+  // Para avisar con luz o sonido que pasaria si suelta ahora.
+  fase(ahora) {
+    if (!this.gesto) return null;
+    const d = ahora - this.gesto.inicio;
+    if (d < this.t.ruido) return null;
+    return d >= this.t.pausa ? 'sostenida' : d >= this.t.larga ? 'larga' : 'corta';
+  }
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const FILAS = [
+  ['Keep watching', ['South Light', 'Card Night', 'The Blue Rift', 'Mile Nine', 'April']],
+  ['Movies', ['Night Train', 'Small Island', 'Downriver', 'The Watchmaker', 'Storm']],
+  ['Series', ['Night Shift', 'Neighbors', 'High Range', 'File 12', 'The Pitch']],
+];
+const BOTONES = ['From the start', 'Subtitles'];
+const SUBS = ['Off', 'Spanish', 'English'];
+const LARGO = 5400;
+const MISION = [
+  ['Open “Downriver”', () => tv.pantalla === 'video' && tv.titulo === 'Downriver'],
+  ['Skip forward 30 seconds', () => tv.adelantado >= 30],
+  ['Turn on English subtitles', () => tv.sub === 2],
+  ['Pause the movie', () => tv.pantalla === 'video' && !tv.play],
+  ['Go back to the home screen', () => tv.pantalla === 'inicio'],
+];
+
+const detector = new DetectorDeGestos();
+const teclas = { l: false, r: false }, toque = { l: false, r: false };
+let tv, paso, comandos, desde, hasta;
+
+function reiniciar() {
+  tv = { pantalla: 'inicio', f: 0, c: 0, zona: 'video', b: 0, m: 0, sub: 0, play: true, seg: 0, adelantado: 0, titulo: '' };
+  paso = 0; comandos = 0; desde = null; hasta = null;
+  detector.pausado = false;
+  $('aviso').textContent = '';
+  dibujar();
+}
+
+const lim = (n, max) => Math.max(0, Math.min(max, n));
+
+function mandar(cmd) {
+  const dx = { IZQUIERDA: -1, DERECHA: 1 }[cmd] || 0;
+  const dy = { ARRIBA: -1, ABAJO: 1 }[cmd] || 0;
+  if (tv.pantalla === 'inicio') {
+    tv.c = lim(tv.c + dx, 4);
+    tv.f = lim(tv.f + dy, FILAS.length - 1);
+    if (cmd === 'OK') Object.assign(tv, { pantalla: 'video', zona: 'video', titulo: FILAS[tv.f][1][tv.c], seg: 0, adelantado: 0, sub: 0, play: true });
+  } else if (tv.zona === 'video') {
+    if (dx) { tv.seg = lim(tv.seg + dx * 10, LARGO); tv.adelantado += dx * 10; }
+    if (dy) { tv.zona = 'controles'; tv.b = 0; }
+    if (cmd === 'OK') tv.play = !tv.play;
+    if (cmd === 'VOLVER') tv.pantalla = 'inicio';
+  } else if (tv.zona === 'controles') {
+    tv.b = lim(tv.b + dx, BOTONES.length - 1);
+    if (dy || cmd === 'VOLVER') tv.zona = 'video';
+    if (cmd === 'OK') {
+      if (tv.b === 0) { tv.seg = 0; tv.zona = 'video'; }
+      else { tv.zona = 'menu'; tv.m = tv.sub; }
+    }
+  } else {
+    tv.m = lim(tv.m + dy, SUBS.length - 1);
+    if (cmd === 'OK') { tv.sub = tv.m; tv.zona = 'video'; }
+    if (cmd === 'VOLVER') tv.zona = 'controles';
+  }
+}
+
+const hms = s => [s / 3600, s / 60 % 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
+
+function dibujar() {
+  $('inicio').innerHTML = FILAS.map(([nombre, tapas], f) => `<div class="fila"><p>${nombre}</p><div class="tapas">${
+    tapas.map((t, c) => `<div class="tapa${f === tv.f && c === tv.c ? ' foco' : ''}" style="background:hsl(${(f * 5 + c) * 47 % 360} 38% 32%)">${t}</div>`).join('')
+  }</div></div>`).join('');
+  $('inicio').hidden = tv.pantalla !== 'inicio';
+  $('video').hidden = tv.pantalla !== 'video';
+  $('controles').hidden = tv.zona === 'video';
+  $('menu').hidden = tv.zona !== 'menu';
+  $('controles').innerHTML = BOTONES.map((b, i) => `<span class="${tv.zona === 'controles' && i === tv.b ? 'foco' : ''}">${b}</span>`).join('');
+  $('menu').innerHTML = SUBS.map((s, i) => `<span class="${i === tv.m ? 'foco' : ''}">${s}${i === tv.sub ? ' ✓' : ''}</span>`).join('');
+  $('sub').textContent = ['', 'Así se ven los subtítulos.', 'This is how subtitles look.'][tv.sub];
+  $('velo').hidden = !detector.pausado;
+  $('mision').innerHTML = MISION.map(([t], i) => `<li class="${i < paso ? 'ok' : ''}">${t}</li>`).join('');
+  reloj();
+}
+
+function reloj() {
+  $('estado').textContent = `${tv.titulo} · ${tv.play ? 'Playing' : 'Paused'} · ${hms(tv.seg)}`;
+  $('barra').firstElementChild.style.width = tv.seg / LARGO * 100 + '%';
+  const s = desde === null ? 0 : ((hasta ?? performance.now()) - desde) / 1000;
+  $('datos').textContent = `${hasta !== null ? 'Complete! ' : ''}${comandos} commands in ${s.toFixed(0)} s`;
+}
+
+let faseVista = null;
+setInterval(() => {
+  const ahora = performance.now();
+  const l = teclas.l || toque.l, r = teclas.r || toque.r;
+  const cmd = detector.actualizar(l, r, ahora);
+  const [a, c, b] = $('boca').children;
+  a.classList.toggle('on', l && !r); b.classList.toggle('on', r && !l); c.classList.toggle('on', l && r);
+  const fase = detector.fase(ahora);
+  if (fase && fase !== faseVista) $('aviso').textContent = `${{ corta: 'Short', larga: 'Long', sostenida: 'Held' }[fase]} bite…`;
+  if (faseVista && !fase && !cmd) $('aviso').textContent = 'Ignored';
+  faseVista = fase;
+  if (!cmd) return;
+  $('aviso').textContent = { PAUSA: 'Device paused', REACTIVAR: 'Device active' }[cmd] || `Command: ${{ IZQUIERDA: 'Left', DERECHA: 'Right', OK: 'OK', ARRIBA: 'Up', ABAJO: 'Down', VOLVER: 'Back' }[cmd]}`;
+  if (hasta === null) { desde ??= ahora; comandos++; }
+  mandar(cmd);
+  if (paso < MISION.length && MISION[paso][1]() && ++paso === MISION.length) hasta = ahora;
+  dibujar();
+}, 15);
+setInterval(() => { if (tv.pantalla === 'video' && tv.play) tv.seg = lim(tv.seg + 1, LARGO); reloj(); }, 1000);
+
+const TECLA = { KeyA: 'l', KeyL: 'r' };
+addEventListener('keydown', e => { if (TECLA[e.code] && !e.ctrlKey && !e.metaKey) teclas[TECLA[e.code]] = true; });
+addEventListener('keyup', e => { if (TECLA[e.code]) teclas[TECLA[e.code]] = false; });
+$('boca').addEventListener('pointerdown', e => {
+  const b = e.target.closest('button');
+  if (b) { toque.l = !!b.dataset.l; toque.r = !!b.dataset.r; }
+});
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { toque.l = toque.r = false; });
+addEventListener('blur', () => { teclas.l = teclas.r = toque.l = toque.r = false; });
+
+for (const [id, salida] of [['larga', 'vl'], ['ruido', 'vr']]) {
+  $(id).value = detector.t[id];
+  const poner = () => { detector.t[id] = +$(id).value; $(salida).textContent = $(id).value + ' ms'; };
+  $(id).oninput = poner; poner();
+}
+$('otra').onclick = reiniciar;
+reiniciar();
+</script>
+</body>
+</html>
