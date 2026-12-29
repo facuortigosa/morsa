@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulador de mordida</title>
+<title>Simulador de activación</title>
 <style>
   :root { --fondo:#eef1ee; --tinta:#17231f; --suave:#5a6962; --linea:#c9d2cc; --acento:#0b6e4f; --tv:#101614; --foco:#ffd166; }
   * { box-sizing:border-box; margin:0; }
@@ -63,8 +63,8 @@
 <main>
   <header>
     <p style="margin:0 0 16px"><a href="index.html" style="color:inherit;display:inline-flex;align-items:center;gap:12px"><img src="logo.svg" alt="" width="40" height="40">Volver a Morsa</a></p>
-    <h1>Simulador de mordida</h1>
-    <p>Mantené <kbd>A</kbd> para morder a la izquierda, <kbd>L</kbd> para la derecha y las dos juntas para el centro. El comando sale al soltar.</p>
+    <h1>Simulador de activación</h1>
+    <p>Mantenga presionada la tecla <kbd>A</kbd> para activar el lado izquierdo, <kbd>L</kbd> para el derecho y ambas para el centro. El comando se envía al soltar.</p>
   </header>
 
   <section>
@@ -77,7 +77,7 @@
         <div id="barra"><i></i></div>
         <div class="botones" id="controles"></div>
       </div>
-      <div id="velo" hidden>Dispositivo en pausa.<br>Mordé centro 3 segundos para volver.</div>
+      <div id="velo" hidden>Dispositivo en pausa.<br>Active el centro durante 3 segundos para reanudar.</div>
     </div>
     <div id="boca">
       <button data-l="1">Izquierda<small>tecla A</small></button>
@@ -89,7 +89,7 @@
 
   <aside>
     <section>
-      <h2>Prueba</h2>
+      <h2>Tarea de evaluación</h2>
       <ol id="mision"></ol>
       <p id="datos"></p>
       <button id="otra">Empezar de nuevo</button>
@@ -97,7 +97,7 @@
     <section>
       <h2>Comandos</h2>
       <table>
-        <thead><tr><th>Mordida</th><th>Corta</th><th>Larga</th></tr></thead>
+        <thead><tr><th>Lado</th><th>Corta</th><th>Prolongada</th></tr></thead>
         <tr><td>Izquierda</td><td>←</td><td>↑</td></tr>
         <tr><td>Derecha</td><td>→</td><td>↓</td></tr>
         <tr><td>Centro</td><td>OK</td><td>Volver</td></tr>
@@ -105,8 +105,8 @@
       </table>
     </section>
     <section>
-      <h2>Ajuste para cada persona</h2>
-      <label>Mordida larga desde <b id="vl"></b><input type="range" id="larga" min="300" max="1500" step="50"></label>
+      <h2>Ajuste individual</h2>
+      <label>Activación prolongada desde <b id="vl"></b><input type="range" id="larga" min="300" max="1500" step="50"></label>
       <label>Ignorar menos de <b id="vr"></b><input type="range" id="ruido" min="20" max="250" step="10"></label>
     </section>
   </aside>
@@ -193,11 +193,11 @@ const BOTONES = ['Desde el inicio', 'Subtítulos'];
 const SUBS = ['Desactivados', 'Español', 'Inglés'];
 const LARGO = 5400;
 const MISION = [
-  ['Abrí «Río abajo»', () => tv.pantalla === 'video' && tv.titulo === 'Río abajo'],
-  ['Adelantá 30 segundos', () => tv.adelantado >= 30],
-  ['Poné subtítulos en español', () => tv.sub === 1],
-  ['Pausá la película', () => tv.pantalla === 'video' && !tv.play],
-  ['Volvé al inicio', () => tv.pantalla === 'inicio'],
+  ['Abrir «Río abajo»', () => tv.pantalla === 'video' && tv.titulo === 'Río abajo'],
+  ['Adelantar 30 segundos', () => tv.adelantado >= 30],
+  ['Activar los subtítulos en español', () => tv.sub === 1],
+  ['Pausar la película', () => tv.pantalla === 'video' && !tv.play],
+  ['Volver al inicio', () => tv.pantalla === 'inicio'],
 ];
 
 const detector = new DetectorDeGestos();
@@ -262,7 +262,7 @@ function reloj() {
   $('estado').textContent = `${tv.titulo} · ${tv.play ? 'Reproduciendo' : 'En pausa'} · ${hms(tv.seg)}`;
   $('barra').firstElementChild.style.width = tv.seg / LARGO * 100 + '%';
   const s = desde === null ? 0 : ((hasta ?? performance.now()) - desde) / 1000;
-  $('datos').textContent = `${hasta !== null ? '¡Completa! ' : ''}${comandos} comandos en ${s.toFixed(0)} s`;
+  $('datos').textContent = `${hasta !== null ? 'Prueba completada. ' : ''}${comandos} comandos en ${s.toFixed(0)} s`;
 }
 
 let faseVista = null;
@@ -273,7 +273,7 @@ setInterval(() => {
   const [a, c, b] = $('boca').children;
   a.classList.toggle('on', l && !r); b.classList.toggle('on', r && !l); c.classList.toggle('on', l && r);
   const fase = detector.fase(ahora);
-  if (fase && fase !== faseVista) $('aviso').textContent = `Mordida ${fase}…`;
+  if (fase && fase !== faseVista) $('aviso').textContent = `Activación ${{ corta: 'corta', larga: 'prolongada', sostenida: 'sostenida' }[fase]}…`;
   if (faseVista && !fase && !cmd) $('aviso').textContent = 'Ignorada';
   faseVista = fase;
   if (!cmd) return;

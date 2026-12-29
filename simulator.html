@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bite simulator</title>
+<title>Activation simulator</title>
 <style>
   :root { --fondo:#eef1ee; --tinta:#17231f; --suave:#5a6962; --linea:#c9d2cc; --acento:#0b6e4f; --tv:#101614; --foco:#ffd166; }
   * { box-sizing:border-box; margin:0; }
@@ -63,8 +63,8 @@
 <main>
   <header>
     <p style="margin:0 0 16px"><a href="en.html" style="color:inherit;display:inline-flex;align-items:center;gap:12px"><img src="logo.svg" alt="" width="40" height="40">Back to Morsa</a></p>
-    <h1>Bite simulator</h1>
-    <p>Hold <kbd>A</kbd> to bite on the left, <kbd>L</kbd> for the right, and both together for the center. The command is sent when you let go.</p>
+    <h1>Activation simulator</h1>
+    <p>Hold down the <kbd>A</kbd> key to activate the left side, <kbd>L</kbd> for the right, and both for the center. The command is sent on release.</p>
   </header>
 
   <section>
@@ -77,7 +77,7 @@
         <div id="barra"><i></i></div>
         <div class="botones" id="controles"></div>
       </div>
-      <div id="velo" hidden>Device paused.<br>Bite center for 3 seconds to resume.</div>
+      <div id="velo" hidden>Device paused.<br>Activate the center for 3 seconds to resume.</div>
     </div>
     <div id="boca">
       <button data-l="1">Left<small>A key</small></button>
@@ -89,7 +89,7 @@
 
   <aside>
     <section>
-      <h2>Test</h2>
+      <h2>Evaluation task</h2>
       <ol id="mision"></ol>
       <p id="datos"></p>
       <button id="otra">Start over</button>
@@ -97,7 +97,7 @@
     <section>
       <h2>Commands</h2>
       <table>
-        <thead><tr><th>Bite</th><th>Short</th><th>Long</th></tr></thead>
+        <thead><tr><th>Side</th><th>Short</th><th>Long</th></tr></thead>
         <tr><td>Left</td><td>←</td><td>↑</td></tr>
         <tr><td>Right</td><td>→</td><td>↓</td></tr>
         <tr><td>Center</td><td>OK</td><td>Back</td></tr>
@@ -105,8 +105,8 @@
       </table>
     </section>
     <section>
-      <h2>Adjust for each person</h2>
-      <label>Long bite from <b id="vl"></b><input type="range" id="larga" min="300" max="1500" step="50"></label>
+      <h2>Individual settings</h2>
+      <label>Long activation from <b id="vl"></b><input type="range" id="larga" min="300" max="1500" step="50"></label>
       <label>Ignore under <b id="vr"></b><input type="range" id="ruido" min="20" max="250" step="10"></label>
     </section>
   </aside>
@@ -197,7 +197,7 @@ const MISION = [
   ['Skip forward 30 seconds', () => tv.adelantado >= 30],
   ['Turn on English subtitles', () => tv.sub === 2],
   ['Pause the movie', () => tv.pantalla === 'video' && !tv.play],
-  ['Go back to the home screen', () => tv.pantalla === 'inicio'],
+  ['Return to the home screen', () => tv.pantalla === 'inicio'],
 ];
 
 const detector = new DetectorDeGestos();
@@ -262,7 +262,7 @@ function reloj() {
   $('estado').textContent = `${tv.titulo} · ${tv.play ? 'Playing' : 'Paused'} · ${hms(tv.seg)}`;
   $('barra').firstElementChild.style.width = tv.seg / LARGO * 100 + '%';
   const s = desde === null ? 0 : ((hasta ?? performance.now()) - desde) / 1000;
-  $('datos').textContent = `${hasta !== null ? 'Complete! ' : ''}${comandos} commands in ${s.toFixed(0)} s`;
+  $('datos').textContent = `${hasta !== null ? 'Task completed. ' : ''}${comandos} commands in ${s.toFixed(0)} s`;
 }
 
 let faseVista = null;
@@ -273,7 +273,7 @@ setInterval(() => {
   const [a, c, b] = $('boca').children;
   a.classList.toggle('on', l && !r); b.classList.toggle('on', r && !l); c.classList.toggle('on', l && r);
   const fase = detector.fase(ahora);
-  if (fase && fase !== faseVista) $('aviso').textContent = `${{ corta: 'Short', larga: 'Long', sostenida: 'Held' }[fase]} bite…`;
+  if (fase && fase !== faseVista) $('aviso').textContent = `${{ corta: 'Short', larga: 'Long', sostenida: 'Sustained' }[fase]} activation…`;
   if (faseVista && !fase && !cmd) $('aviso').textContent = 'Ignored';
   faseVista = fase;
   if (!cmd) return;

@@ -3,16 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morsa: from bite to screen</title>
-<meta name="description" content="A 3D-printed headband for controlling your TV, phone and computer by biting. A project in development from Argentina.">
-<meta property="og:title" content="Morsa: from bite to screen">
-<meta property="og:description" content="A 3D-printed headband for controlling your TV, phone and computer by biting.">
-<meta property="og:image" content="https://facuortigosa.github.io/morsa/vista-en.png">
-<meta property="og:locale" content="en_US">
+<title>Morsa | An oral interface for digital access</title>
+<meta name="description" content="Design-stage assistive technology for controlling televisions, phones and computers through bite pressure, intended for people with upper-limb impairment.">
+<link rel="canonical" href="https://facuortigosa.github.io/morsa/en.html">
 <link rel="alternate" hreflang="es" href="https://facuortigosa.github.io/morsa/">
 <link rel="alternate" hreflang="en" href="https://facuortigosa.github.io/morsa/en.html">
+<link rel="alternate" hreflang="pt-BR" href="https://facuortigosa.github.io/morsa/pt.html">
+<link rel="alternate" hreflang="x-default" href="https://facuortigosa.github.io/morsa/en.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Morsa">
+<meta property="og:title" content="Morsa | An oral interface for digital access">
+<meta property="og:description" content="Design-stage assistive technology for controlling televisions, phones and computers through bite pressure, intended for people with upper-limb impairment.">
+<meta property="og:url" content="https://facuortigosa.github.io/morsa/en.html">
+<meta property="og:image" content="https://facuortigosa.github.io/morsa/vista-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#060708">
 <link rel="icon" type="image/svg+xml" href="logo-icono.svg">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preload" href="fuentes/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Morsa","url":"https://facuortigosa.github.io/morsa/en.html","inLanguage":"en","description":"Design-stage assistive technology for controlling televisions, phones and computers through bite pressure, intended for people with upper-limb impairment.","author":{"@type":"Person","name":"Facu Ortigosa"}}</script>
 <style>
   @font-face { font-family:Next; src:url(fuentes/atkinson-next.woff2) format("woff2"); font-weight:200 800; font-display:swap; }
   :root { --negro:#060708; --tinta:#0a0c0d; --gris:#5b6469; --linea:#d9dee1; --niebla:#a7b1b6; --raya:#2b3236; --hielo:#8fd3ff; --mar:#0a6ea8; --margen:clamp(20px,4.6vw,76px); }
@@ -21,8 +33,8 @@
   html { background:var(--negro); scroll-behavior:smooth; }
   body { font:400 1.125rem/1.55 Next,system-ui,sans-serif; color:#fff; }
   h1, h2, h3 { font-weight:300; text-wrap:balance; }
-  h1 { font-size:clamp(3rem,7.4vw,7rem); line-height:.98; letter-spacing:-.045em; }
-  h2 { font-size:clamp(2.2rem,4.5vw,4rem); line-height:1.04; letter-spacing:-.036em; }
+  h1 { font-size:clamp(2.5rem,5.1vw,5.2rem); line-height:1.02; letter-spacing:-.04em; }
+  h2 { font-size:clamp(2rem,3.7vw,3.35rem); line-height:1.07; letter-spacing:-.032em; }
   h3 { font-size:1.4rem; line-height:1.2; letter-spacing:-.015em; }
   p { text-wrap:pretty; }
   a { color:inherit; text-underline-offset:.2em; }
@@ -41,7 +53,7 @@
   .barra { position:fixed; inset:0 0 auto; z-index:5; display:flex; align-items:center; gap:14px; padding:18px var(--margen); color:#fff; pointer-events:none; transition:color .25s; }
   .barra > * { pointer-events:auto; }
   .barra::before { content:''; position:absolute; inset:0 0 -34px; z-index:-1; background:linear-gradient(#060708 20%,#06070800); opacity:.85; transition:opacity .25s; }
-  .barra.clara { color:var(--tinta); } .barra.clara::before { inset:0; background:#fffffff2; opacity:1; }
+  .barra.clara { color:var(--tinta); } .barra.clara::before { inset:0; background:#fff; opacity:1; }
   .marca { display:flex; align-items:center; gap:12px; text-decoration:none; font-size:1.3rem; letter-spacing:-.02em; margin-right:auto; }
   .marca svg { width:40px; height:40px; }
   .pastilla { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:10px 24px; border-radius:999px; border:1px solid currentColor; background:none; text-decoration:none; line-height:1.2; transition:background .2s,color .2s; }
@@ -49,15 +61,16 @@
   .blanca .pastilla:hover, .barra.clara .pastilla:hover { background:#0000000f; }
   .pastilla.llena { background:#fff; color:#000; border-color:#fff; }
   .pastilla.llena:hover { background:#dfe9ee; }
-  .idioma { min-width:44px; min-height:48px; display:grid; place-items:center; text-decoration:none; }
-  .idioma:hover { text-decoration:underline; }
+  .enlaces { display:none; gap:26px; margin-right:10px; } .enlaces a { text-decoration:none; font-size:1.05rem; } .enlaces a:hover { text-decoration:underline; }
+  .idiomas { display:flex; } .idiomas a { min-width:38px; min-height:48px; display:grid; place-items:center; text-decoration:none; opacity:.72; } .idiomas a:hover { opacity:1; text-decoration:underline; } .idiomas a[aria-current] { opacity:1; font-weight:600; }
+  @media (min-width:1180px) { .enlaces { display:flex; } }
   .redondo { width:48px; height:48px; padding:0; flex:none; }
   .redondo svg { width:20px; height:20px; }
 
   dialog { border:0; padding:0; margin:0 0 0 auto; width:min(440px,100%); max-width:none; height:100dvh; max-height:none; background:#fff; color:var(--tinta); }
   dialog::backdrop { background:#000a; }
   dialog nav { padding:88px 40px 40px; display:grid; gap:4px; }
-  dialog nav a { font-size:1.9rem; font-weight:300; letter-spacing:-.03em; text-decoration:none; padding:8px 0; }
+  dialog nav a { font-size:1.6rem; font-weight:300; letter-spacing:-.03em; text-decoration:none; padding:8px 0; }
   dialog nav a:hover { color:var(--mar); }
   dialog .pastilla { position:absolute; top:18px; right:24px; }
 
@@ -71,10 +84,10 @@
   .texto p + p { margin-top:14px; }
   .portada { justify-content:flex-end; padding-bottom:clamp(40px,7vh,84px); }
   .portada .texto { width:min(48rem,100%); }
-  .portada h1 { max-width:7em; }
+  .portada h1 { max-width:8.8em; }
   .portada p { font-size:1.3rem; line-height:1.45; max-width:33rem; }
   .fila { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
-  .portada .pie { font-size:1rem; color:var(--niebla); margin-top:26px; }
+  .portada .pie { font-size:1rem; color:#d5dce0; margin-top:30px; padding-left:16px; border-left:2px solid var(--hielo); }
   .girar { position:fixed; right:var(--margen); bottom:26px; z-index:4; display:flex; gap:10px; opacity:0; visibility:hidden; transition:opacity .25s; }
   .en-3d .girar { opacity:1; visibility:visible; }
   .girar .pastilla { background:#060708b0; border-color:#ffffff59; }
@@ -94,7 +107,7 @@
   /* Demo */
   .demo .texto { width:min(35rem,100%); }
   .tele { background:#0d1012; border:1px solid var(--raya); border-radius:14px; aspect-ratio:16/8.4; margin-top:26px; padding:16px; overflow:hidden; display:flex; }
-  #grilla { flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:1fr 1fr; gap:12px; }
+  #grilla { flex:1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:1fr 1fr; gap:12px; }
   #grilla li { border-radius:7px; padding:9px 10px; display:flex; align-items:flex-end; font-size:1rem; line-height:1.1; color:#fff; }
   #grilla .foco { outline:3px solid var(--hielo); outline-offset:3px; }
   .t0{background:linear-gradient(160deg,#27405a,#101c2a)}.t1{background:linear-gradient(160deg,#1f5a55,#0c2523)}.t2{background:linear-gradient(160deg,#6a5333,#2a2013)}.t3{background:linear-gradient(160deg,#513a5e,#201626)}
@@ -156,11 +169,11 @@
   .participar { background:var(--negro); padding:clamp(88px,13vw,176px) var(--margen) clamp(64px,8vw,110px); }
   .roles { display:grid; grid-template-columns:repeat(4,1fr); gap:36px 32px; margin:clamp(48px,6vw,84px) 0; }
   .roles li { border-top:1px solid #ffffff73; padding-top:16px; } .roles p { color:#c3ccd1; margin-top:10px; }
-  #contacto { display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; max-width:none; } #contacto .pastilla { font-size:1.25rem; font-weight:400; letter-spacing:-.01em; min-height:58px; padding:12px 32px; } #contacto span { overflow-wrap:anywhere; }
+  #contacto { display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; max-width:none; } #contacto .pastilla { font-size:1.25rem; font-weight:400; letter-spacing:-.01em; min-height:58px; padding:12px 32px; } #contacto span { overflow-wrap:anywhere; font-size:1.25rem; font-weight:400; letter-spacing:0; }
   footer { background:var(--negro); border-top:1px solid var(--raya); padding:28px var(--margen) 40px; color:var(--niebla); font-size:1rem; display:flex; flex-wrap:wrap; gap:8px 32px; justify-content:space-between; }
 
   .sin-3d #lienzo, .sin-3d .girar { display:none; }
-  .sin-3d .portada { background:url(vista-en.png) right center/cover; }
+  .sin-3d .portada { background:url(vista.png) right center/cover; }
 
   @media (max-width:860px) {
     .marca span { font-size:1.2rem; }
@@ -175,220 +188,218 @@
     #grilla { gap:9px; } #grilla li { padding:6px; font-size:.95rem; }
     .tele { padding:12px; }
   }
-  @media (max-width:520px) { .roles { grid-template-columns:minmax(0,1fr); } .barra { gap:8px; } .barra .pastilla { padding:10px 18px; } .barra .redondo { padding:0; } }
-  @media (max-width:410px) { .barra { gap:4px; } .marca span { display:none; } }
+  @media (max-width:520px) { .roles { grid-template-columns:minmax(0,1fr); } .barra { gap:8px; } .barra .pastilla { padding:10px 18px; } .barra .redondo { padding:0; } .barra .pastilla.accion { display:none; } }
   @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+
+  /* Demostracion con tres aplicaciones */
+  .fichas.tres { grid-template-columns:repeat(3,1fr); margin-top:22px; }
+  .tele { margin-top:14px; }
+  #grilla.neutra li { background:#171c1f; border:1px solid #2b3236; } #grilla.neutra li b { display:block; font-weight:400; color:var(--niebla); }
+  #grilla li.prendida { background:#12344a; border-color:var(--hielo); } #grilla li.prendida b { color:var(--hielo); }
+  #pelicula.mensaje { justify-content:center; } #pelicula.mensaje #peli-titulo { font-size:clamp(2rem,3.4vw,3rem); } #pelicula.mensaje #peli-sub { margin:0; }
+
+  /* Secciones institucionales */
+  .cifras { grid-template-columns:repeat(4,minmax(0,1fr)); } .cifras dd { font-size:clamp(2.3rem,4.5vw,4.1rem); white-space:nowrap; } .cifras dt { font-size:1.05rem; line-height:1.4; }
+  sup a { text-decoration:none; font-size:.62em; padding:0 .12em; color:var(--mar); } sup { line-height:0; }
+  .entrada { max-width:44rem; color:#2c3438; font-size:1.25rem; line-height:1.5; margin-top:22px; }
+  .bloques { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:56px 64px; margin-top:clamp(48px,6vw,80px); }
+  .bloques > div { border-top:1px solid var(--tinta); padding-top:18px; }
+  .bloques p { color:var(--gris); margin:10px 0 14px; max-width:34rem; }
+  .bloques li { padding:9px 0; border-top:1px solid var(--linea); }
+  .tabla { width:100%; border-collapse:collapse; border-top:1px solid var(--tinta); }
+  .tabla th, .tabla td { text-align:left; vertical-align:top; padding:16px 0; border-bottom:1px solid var(--linea); font-weight:400; }
+  .tabla th { width:44%; padding-right:24px; color:var(--gris); }
+  .hielo { background:#f1f5f7; }
+  .riesgos dl { margin-top:12px; } .riesgos dt { color:var(--gris); font-size:1rem; margin-top:10px; } .riesgos dd { margin:0; }
+  .riesgos { margin-top:clamp(48px,6vw,80px); gap:48px 64px; } .riesgos li { border-top:1px solid var(--tinta); padding-top:18px; }
+  .fases { counter-reset:f; border-top:1px solid var(--tinta); }
+  .fases li { display:grid; grid-template-columns:2.4rem 1fr auto; gap:4px 12px; padding:22px 0; border-bottom:1px solid var(--linea); }
+  .fases li::before { counter-increment:f; content:counter(f); font-weight:300; font-size:1.4rem; color:var(--gris); }
+  .fases p { grid-column:2; color:var(--gris); } .fases span { grid-column:3; grid-row:1; align-self:center; font-size:1rem; padding:5px 14px; border-radius:999px; border:1px solid var(--linea); color:var(--gris); white-space:nowrap; }
+  .fases .hecho span { background:var(--mar); border-color:var(--mar); color:#fff; } .fases .curso span { border-color:var(--mar); color:var(--mar); }
+  .normas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 40px; margin-top:44px; } .normas strong { display:block; font-weight:500; } .normas span { color:var(--gris); }
+  details { border-bottom:1px solid var(--linea); } .preguntas { border-top:1px solid var(--tinta); }
+  summary { cursor:pointer; padding:20px 44px 20px 0; font-size:1.3rem; font-weight:300; letter-spacing:-.015em; list-style:none; position:relative; } summary::-webkit-details-marker { display:none; }
+  summary::after { content:'+'; position:absolute; right:8px; top:14px; font-size:1.8rem; font-weight:200; } details[open] summary::after { content:'–'; }
+  details p { padding:0 44px 24px 0; color:var(--gris); max-width:40rem; }
+  .origen { display:flex; gap:36px; align-items:center; margin-top:clamp(88px,12vw,160px); } .origen svg { width:96px; height:96px; flex:none; } .origen p { max-width:38rem; color:#2c3438; }
+  .refs { list-style:decimal; padding-left:1.3em; display:grid; gap:12px; } .refs li { padding-left:.4em; overflow-wrap:anywhere; } .refs li:target { background:#dff0fa; }
+  .participar .entrada { color:#d5dce0; }
+  footer { display:grid; gap:20px; } footer p { max-width:60rem; } footer div { display:flex; flex-wrap:wrap; gap:8px 32px; justify-content:space-between; }
+  .sugerencia { position:fixed; right:var(--margen); top:84px; z-index:6; border:1px solid #0a0c0d; display:flex; align-items:center; gap:6px; background:#fff; color:#000; border-radius:999px; padding:4px 6px 4px 22px; } .sugerencia button { border:0; background:none; width:44px; height:44px; font-size:1.4rem; }
+  @media (max-width:860px) {
+    .bloques, .normas { grid-template-columns:minmax(0,1fr); } .cifras { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .fases li { grid-template-columns:2rem 1fr; } .fases span { grid-column:2; grid-row:3; justify-self:start; margin-top:8px; }
+    .origen { flex-direction:column; align-items:flex-start; } .tabla th { width:42%; }
+  }
+  @media (max-width:400px) { .marca span { display:none; } }
+  @media print { #lienzo, .barra, .girar, .etapa, .sugerencia { display:none !important; } html, body, .participar, footer { background:#fff; color:#000; } }
 </style>
 </head>
 <body>
-<a class="saltar" href="#que-es">Skip to content</a>
+<a class="saltar" href="#contenido">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="morsa" viewBox="0 0 64 64"><mask id="colmillos" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><g fill="#000"><circle cx="24.8" cy="17.5" r="2"/><circle cx="39.2" cy="17.5" r="2"/><path d="M29.7 23.200h4.600c1.2 0 1.7 1.3.9 2.200l-2.1 2.200a1.5 1.5 0 0 1-2.2 0l-2.1-2.200c-.8-.9-.3-2.2.9-2.200Z"/><path d="M19.7 40h6.200v6.600a3.1 3.1 0 0 1-6.2 0Z"/><path d="M38.1 40h6.200v14.600a3.1 3.1 0 0 1-6.2 0Z"/></g><path d="M13.5 31.500C14.5 42.5 27.5 43.5 32 34.500C36.5 43.5 49.5 42.5 50.5 31.5" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></mask><path mask="url(#colmillos)" fill="currentColor" d="M32 3C42.5 3 48.3 9.8 50 19C51.3 26.2 61 33.5 61 49.500C61 53.3 60.4 56.7 59.6 59.300C59.1 60.9 57.7 62 56 62H8C6.3 62 4.9 60.9 4.4 59.300C3.6 56.7 3 53.3 3 49.500C3 33.5 12.7 26.2 14 19C15.7 9.8 21.5 3 32 3Z"/></symbol></svg>
 <canvas id="lienzo" aria-hidden="true"></canvas>
 
 <header class="barra">
-  <a class="marca" href="#inicio" aria-label="Morsa, home">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#morsa"/></svg>
-    <span>Morsa</span>
-  </a>
-  <a class="pastilla" href="#participar">Get involved</a>
-  <a class="idioma" href="index.html" hreflang="es" lang="es" aria-label="Leer en castellano">ES</a>
-  <button class="pastilla redondo" id="abrir-menu" aria-label="Open menu"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 7h16M2 13h16"/></svg></button>
+  <a class="marca" href="#inicio" aria-label="Morsa, home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#morsa"/></svg><span>Morsa</span></a>
+  <nav class="enlaces" aria-label="Menu"><a href="#tecnologia">Technology</a><a href="#profesionales">Professionals</a><a href="#seguridad">Safety</a><a href="#programa">Program</a></nav>
+  <div class="idiomas" role="group" aria-label="Language"><a href="index.html" lang="es" hreflang="es" aria-label="Español">ES</a><a href="en.html" lang="en" hreflang="en" aria-label="English" aria-current="true">EN</a><a href="pt.html" lang="pt-BR" hreflang="pt-BR" aria-label="Português">PT</a></div>
+  <a class="pastilla accion" href="#colaborar">Collaborate</a>
+  <button class="pastilla redondo" id="abrir-menu" aria-label="Open menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 7h16M2 13h16"/></svg></button>
 </header>
 <dialog id="menu" aria-label="Menu">
   <button class="pastilla">Close</button>
-  <nav>
-    <a href="#como">How it works</a><a href="#demo">Demo</a><a href="#fabricacion">Making it</a><a href="#ensayos">Strength tests</a><a href="#iman">Release</a><a href="#estado">Status</a><a href="#seguridad">Safety</a><a href="#participar">Get involved</a>
-  </nav>
+  <nav><a href="#tecnologia">Technology</a><a href="#demo">Demonstration</a><a href="#ingenieria">Engineering</a><a href="#profesionales">Professionals</a><a href="#seguridad">Safety</a><a href="#programa">Program</a><a href="#preguntas">FAQ</a><a href="#colaborar">Collaborate</a></nav>
 </dialog>
 <div class="girar" role="group" aria-label="Rotate the model">
   <button class="pastilla redondo" data-girar="-40" aria-label="Rotate left"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 3v4h4M5.3 7A6.5 6.5 0 1 1 3.5 11"/></svg></button>
   <button class="pastilla redondo" data-girar="40" aria-label="Rotate right"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 3v4h-4M14.7 7A6.5 6.5 0 1 0 16.5 11"/></svg></button>
 </div>
 
-<main>
+<main id="contenido">
   <section class="etapa" id="inicio">
-    <div class="panel portada" data-toma="portada">
-      <div class="texto">
-        <h1>From bite to screen</h1>
-        <p>Morsa is a headband that lets people who can’t use their hands control their TV, phone and computer with their mouth.</p>
-        <div class="fila"><a class="pastilla llena" href="#demo">Try the demo</a><a class="pastilla" href="#como">How it works</a></div>
-        <p class="pie">Prototype in development. Not built yet.</p>
-      </div>
-    </div>
+    <div class="panel portada" data-toma="portada"><div class="texto">
+      <h1>An oral interface for digital autonomy</h1>
+      <p>Morsa is an assistive technology designed to control televisions, phones and computers through bite pressure, without using the hands.</p>
+      <div class="fila"><a class="pastilla llena" href="#demo">View the demonstration</a><a class="pastilla" href="#profesionales">Information for professionals</a></div>
+      <p class="pie">Design-stage project. No physical prototype exists yet. Not available for clinical use or for sale.</p>
+    </div></div>
   </section>
 
-  <section class="blanca manifiesto" id="que-es">
-    <p class="grande">Put on a movie. Answer a message. Turn the volume down. If you can’t move your arms, every one of those depends on someone else.</p>
-    <div class="dos detalle">
-      <h2>Making it your own choice again</h2>
-      <div>
-        <p>Technology for controlling a device with your mouth already exists. <a href="https://gagadget.com/en/719504-mouthpad-is-a-tongue-controlled-trackpad-that-just-went-on-sale-for-1400-amp/">MouthPad</a>, which you use with your tongue, costs $1,400.</p>
-        <p>Morsa is after the same goal by a different route: parts any workshop can print, a low-cost circuit board and spares that are easy to find.</p>
-      </div>
-    </div>
-    <dl class="cifras">
-      <div><dt>printed parts</dt><dd>7</dd></div>
-      <div><dt>grams of plastic</dt><dd>152</dd></div>
-      <div><dt>commands from two sensors</dt><dd>6</dd></div>
-      <div><dt>batteries near the mouth</dt><dd>0</dd></div>
-    </dl>
+  <section class="blanca manifiesto">
+    <p class="grande">In a survey with 681 responses from people with spinal cord injury, those living with tetraplegia ranked regaining arm and hand function as their highest priority.<sup><a href="#ref-1" aria-label="[1]">[1]</a></sup> Morsa does not restore that function: it aims to offer another means of access.</p>
+    <div class="dos detalle"><h2>Digital access is part of autonomy</h2><div><p>Communicating, studying, working and staying informed increasingly depend on a screen. With limited arm and hand function, each of these actions may require another person’s assistance.</p><p>Morsa is exploring an alternative that requires no surgery and is designed for low cost and local manufacturing, to widen access where existing solutions do not reach.</p></div></div>
+    <dl class="cifras"><div><dt>people were living with spinal cord injury in 2021<sup><a href="#ref-2" aria-label="[2]">[2]</a></sup></dt><dd>15.4 M</dd></div><div><dt>people need at least one assistive product<sup><a href="#ref-3" aria-label="[3]">[3]</a></sup></dt><dd>2.5 B</dd></div><div><dt>have access to the products they need in some low-income countries<sup><a href="#ref-3" aria-label="[3]">[3]</a></sup></dt><dd>3%</dd></div><div><dt>have access to them in some high-income countries<sup><a href="#ref-3" aria-label="[3]">[3]</a></sup></dt><dd>90%</dd></div></dl>
   </section>
 
-  <section class="etapa" id="como">
-    <div class="panel" data-toma="morder"><div class="texto"><h2>Two silicone loops, one on each side</h2><p>Biting a loop raises the air pressure inside it. Only silicone and a safety cord go into the mouth.</p></div></div>
-    <div class="panel" data-toma="aire"><div class="texto"><h2>Air carries the signal</h2><p>The pressure travels through a thin tube along the arm to the control box, away from the mouth and saliva.</p></div></div>
-    <div class="panel" data-toma="caja"><div class="texto"><h2>The box understands the bite</h2><p>Two sensors and an ESP32-C3 board detect which side you bite and for how long. They ignore light contact and a clenched jaw.</p><p>It connects over Bluetooth, and devices see it as an ordinary keyboard.</p></div></div>
+  <section class="etapa" id="tecnologia">
+    <div class="panel" data-toma="morder"><div class="texto"><h2>Two independent bite elements</h2><p>A silicone loop on each side of the mouth registers bite pressure. The design keeps the electronics and the tube ends outside the oral cavity.</p></div></div>
+    <div class="panel" data-toma="aire"><div class="texto"><h2>Transmission through air</h2><p>The change in pressure travels through a tube to the control module at the temple. There are no electrical signals inside the mouth.</p></div></div>
+    <div class="panel" data-toma="caja"><div class="texto"><h2>Interpreting each activation</h2><p>The module is designed to distinguish the side and duration of each bite. It is also intended to disregard brief contact and sustained clenching on one side.</p><p>The connection is wireless: devices would recognize Morsa as a standard Bluetooth keyboard, with no additional software.</p></div></div>
   </section>
 
   <section class="etapa demo" id="demo">
-    <div class="panel" data-toma="demo">
-      <div class="texto vidrio">
-        <h2>Try it</h2>
-        <p>Hold a button, then let go. A short bite and a long one mean different things.</p>
-        <div class="tele" role="img" aria-label="Demo TV">
-          <ul id="grilla"></ul>
-          <div id="pelicula" hidden><p id="peli-sub"></p><div id="peli-titulo"></div><p id="peli-estado"></p><div class="riel"><i id="peli-barra"></i></div></div>
-        </div>
-        <div class="bocas">
-          <button data-muerde="izq">Left<small>A key</small></button>
-          <button data-muerde="centro">Both<small>A + L</small></button>
-          <button data-muerde="der">Right<small>L key</small></button>
-        </div>
-        <div class="respuesta"><p id="comando" aria-live="polite">Waiting for a bite</p><p><a href="simulator.html">Full simulator</a></p></div>
+    <div class="panel" data-toma="demo"><div class="texto vidrio">
+      <h2>Interactive demonstration</h2>
+      <p>Press and hold a button, then release it to simulate a bite. The side and duration determine the command.</p>
+      <div class="fichas tres" role="group" aria-label="Application"><button data-modo="tele" aria-pressed="true">Entertainment</button><button data-modo="voz" aria-pressed="false">Communication</button><button data-modo="casa" aria-pressed="false">Home</button></div>
+      <div class="tele" role="group" aria-label="Demonstration screen">
+        <ul id="grilla"></ul>
+        <div id="pelicula" hidden><p id="peli-sub"></p><div id="peli-titulo"></div><p id="peli-estado"></p><div class="riel" id="peli-riel"><i id="peli-barra"></i></div></div>
       </div>
-    </div>
+      <div class="bocas">
+        <button data-muerde="izq">Left<small>A key</small></button>
+        <button data-muerde="centro">Both sides<small>A + L</small></button>
+        <button data-muerde="der">Right<small>L key</small></button>
+      </div>
+      <div class="respuesta"><p id="comando" aria-live="polite">Waiting for an activation</p><p><a href="simulator.html">Full simulator</a></p></div>
+      <p class="nota">Illustrative examples of applications that can be controlled with a keyboard.</p>
+    </div></div>
   </section>
 
   <section class="blanca">
-    <div class="dos">
-      <h2>Six commands and a pause</h2>
-      <ul class="lista">
-        <li>Left or right, short<span>Left, right</span></li>
-        <li>Left or right, long<span>Up, down</span></li>
-        <li>Both sides, short<span>OK</span></li>
-        <li>Both sides, long<span>Back</span></li>
-        <li>Both sides, 3 seconds<span>Pause, so you can talk</span></li>
-      </ul>
-    </div>
+    <div class="dos"><h2>Six commands and a pause function</h2><div><ul class="lista"><li>Left or right, short<span>Left, right</span></li><li>Left or right, long<span>Up, down</span></li><li>Both sides, short<span>Select</span></li><li>Both sides, long<span>Back</span></li><li>Both sides, 3 seconds<span>Pause or resume</span></li></ul><p style="margin-top:24px;color:var(--gris)">Timing thresholds can be adapted to each person’s jaw control, fatigue and response speed.</p></div></div>
   </section>
 
-  <section class="etapa" id="fabricacion">
-    <div id="impresion" data-toma="imprimir">
-      <div class="panel">
-        <div class="texto">
-          <h2>Any workshop can print it</h2>
-          <div class="lectura"><strong id="altura">0.0</strong><span>mm high</span></div>
-          <div class="riel"><i id="impresion-barra"></i></div>
-          <p id="impresion-estado"></p>
-        </div>
-      </div>
-    </div>
-    <div class="panel" data-toma="armar1"><div class="texto"><h2>The headband adapts to each head</h2><p>A foam strip rests on the forehead and an elastic band adjusts at the back.</p></div></div>
-    <div class="panel" data-toma="armar2"><div class="texto"><h2>The electronics go in the box</h2><p>The board and sensors sit inside. The box slides down a rail and hangs from the headband, with no screws.</p></div></div>
-    <div class="panel" data-toma="armar3"><div class="texto"><h2>The arm adjusts to mouth height</h2><p>Two screws with lock nuts hold it in place. Channels along the sides hold the tubes.</p></div></div>
-    <div class="panel" data-toma="armar4"><div class="texto"><h2>A clamp grips the silicone</h2><p>A cord runs inside each loop and is knotted on the outside. It is meant to hold the pieces if anything is bitten through.</p></div></div>
-    <div class="panel" data-toma="armar5"><div class="texto"><h2>The mouthpiece attaches with a magnet</h2><p>No screws: it just snaps into place. That also means it can come off.</p></div></div>
+  <section class="etapa" id="ingenieria">
+    <div id="impresion" data-toma="imprimir"><div class="panel"><div class="texto">
+      <h2>Designed for local manufacturing</h2>
+      <div class="lectura"><strong id="altura">0.0</strong><span>mm in height</span></div>
+      <div class="riel"><i id="impresion-barra"></i></div>
+      <p id="impresion-estado"></p>
+    </div></div></div>
+    <div class="panel" data-toma="armar1"><div class="texto"><h2>Adjustable head support</h2><p>A foam layer rests against the forehead. The elastic band at the back allows the fit to be adapted to each person.</p></div></div>
+    <div class="panel" data-toma="armar2"><div class="texto"><h2>Removable control module</h2><p>Houses the circuit board and pressure sensors. It attaches to the head support by a rail, without tools.</p></div></div>
+    <div class="panel" data-toma="armar3"><div class="texto"><h2>Articulated arm</h2><p>Two joints set the position of the mouthpiece. Side channels hold the air tubes.</p></div></div>
+    <div class="panel" data-toma="armar4"><div class="texto"><h2>Safety retention</h2><p>A mechanical clamp secures the silicone. An internal cord is intended to retain any fragments in the event of breakage.</p></div></div>
+    <div class="panel" data-toma="armar5"><div class="texto"><h2>Magnetic coupling</h2><p>The mouthpiece joins the arm without screws. The same principle allows it to be released.</p></div></div>
   </section>
 
   <section class="etapa" id="ensayos">
-    <div class="panel" data-toma="ensayo">
-      <div class="texto vidrio">
-        <h2>Pull it to the limit</h2>
-        <p id="ensayo-texto"></p>
-        <div class="fichas" role="group" aria-label="Part">
-          <button data-pieza="brazo" aria-pressed="true">Arm</button><button data-pieza="soporte" aria-pressed="false">Bracket</button><button data-pieza="boquilla" aria-pressed="false">Mouthpiece</button><button data-pieza="caja" aria-pressed="false">Box</button>
-        </div>
-        <div class="control">
-          <label for="fuerza">Pulling force<output id="fuerza-valor" for="fuerza">2.0 kg</output></label>
-          <input type="range" id="fuerza" min="0" max="160" step="1" value="20">
-        </div>
-        <dl class="medidas">
-          <div><dt>safety factor</dt><dd id="margen">–</dd></div>
-          <div><dt>bends by</dt><dd id="dobla">–</dd></div>
-          <div><dt>calculated limit</dt><dd id="limite">–</dd></div>
-        </dl>
-        <p id="ensayo-aviso" aria-live="polite">Loading the test…</p>
-        <div class="escala"><span>No stress</span><i></i><span>Limit</span></div>
-        <label class="tilde"><input type="checkbox" id="exagerar" checked>Exaggerate bending 6 times</label>
-        <p class="nota">These are results from a simulation at 2 kg, scaled in proportion to other forces. They still need to be checked with printed parts.</p>
-      </div>
-    </div>
+    <div class="panel" data-toma="ensayo"><div class="texto vidrio">
+      <h2>Structural analysis by simulation</h2>
+      <p id="ensayo-texto"></p>
+      <div class="fichas" role="group" aria-label="Component"><button data-pieza="brazo" aria-pressed="true">Arm</button><button data-pieza="soporte" aria-pressed="false">Bracket</button><button data-pieza="boquilla" aria-pressed="false">Mouthpiece</button><button data-pieza="caja" aria-pressed="false">Module</button></div>
+      <div class="control"><label for="fuerza">Applied load<output id="fuerza-valor" for="fuerza">20 N</output></label><input type="range" id="fuerza" min="0" max="160" step="1" value="20"></div>
+      <dl class="medidas"><div><dt>safety factor</dt><dd id="margen">–</dd></div><div><dt>maximum deflection</dt><dd id="dobla">–</dd></div><div><dt>estimated load limit</dt><dd id="limite">–</dd></div></dl>
+      <p id="ensayo-aviso" aria-live="polite">Loading results…</p>
+      <div class="escala"><span>Low stress</span><i></i><span>Limit</span></div>
+      <label class="tilde"><input type="checkbox" id="exagerar" checked>Amplify deflection (×6)</label>
+      <p class="nota">Computational structural analysis at a load of 20 N, extrapolated linearly to other loads. Experimental verification with printed components is required. It does not assess bite force or clinical safety.</p>
+    </div></div>
   </section>
 
   <section class="etapa" id="iman">
-    <div class="panel" data-toma="soltar">
-      <div class="texto vidrio">
-        <h2>The tongue can release it</h2>
-        <p>Morsa users can’t take it off by hand. That’s why the mouthpiece is designed to give way to a gentle push.</p>
-        <div class="control">
-          <label for="empuje">Tongue push<output id="empuje-valor" for="empuje">0 g</output></label>
-          <input type="range" id="empuje" min="0" max="150" step="1" value="0">
-        </div>
-        <p id="iman-estado" aria-live="polite"></p>
-        <button class="pastilla" id="reponer" style="margin-top:18px" hidden>Put it back</button>
-        <p class="nota">In simulation it released at 110 to 150 grams, depending on the case. It still needs to be measured on a real part.</p>
-      </div>
-    </div>
+    <div class="panel" data-toma="soltar"><div class="texto vidrio">
+      <h2>Hands-free release</h2>
+      <p>Users must be able to remove the mouthpiece on their own. The magnetic coupling is designed to yield to a light push of the tongue.</p>
+      <div class="control"><label for="empuje">Tongue push<output id="empuje-valor" for="empuje">0 N</output></label><input type="range" id="empuje" min="0" max="150" step="1" value="0"></div>
+      <p id="iman-estado" aria-live="polite"></p>
+      <button class="pastilla" id="reponer" style="margin-top:18px" hidden>Reset the coupling</button>
+      <p class="nota">In simulation, release occurred between 1.1 and 1.5 N. The design target is below 2 N and has yet to be measured on a physical prototype.</p>
+    </div></div>
   </section>
 
-  <section class="blanca" id="estado">
-    <div class="dos">
-      <h2>Where we are</h2>
-      <ul class="lista">
-        <li class="hecho">Bite rules<span>Tested in the simulator</span></li>
-        <li class="hecho">3D design<span>Tested in simulation</span></li>
-        <li class="hecho">Board firmware<span>Written, not yet tested</span></li>
-        <li>Testing with real TVs<span>Pending</span></li>
-        <li>First print<span>Looking for a printer</span></li>
-        <li>Pressure sensor<span>To be chosen</span></li>
-        <li>Review by health professionals<span>Pending</span></li>
-      </ul>
-    </div>
-    <div class="dos alto" id="seguridad">
-      <h2>It must not be used in the mouth yet</h2>
-      <div>
-        <p class="grande" style="font-size:clamp(1.4rem,2.2vw,2rem)">Morsa has never been tested on a person. These are the risks we care about most, and what still has to be checked.</p>
-        <ul class="riesgos" style="margin-top:44px">
-          <li><h3>A loop being bitten through</h3><p>An inner cord should hold the pieces. We need to cut one on purpose and pull.</p></li>
-          <li><h3>Not being able to release it</h3><p>The magnet should give way at under 200 grams. We need to measure it with a scale.</p></li>
-          <li><h3>Swallowing a magnet</h3><p>The magnets are sealed inside the plastic. We need to check that the part survives being dropped.</p></li>
-          <li><h3>Affecting an implant</h3><p>Magnets can interfere with pacemakers and other implants. Users will always need to check with their doctor.</p></li>
-        </ul>
-      </div>
-    </div>
+  <section class="blanca" id="profesionales">
+    <h2>Information for health professionals</h2>
+    <p class="entrada">These criteria are preliminary and were drafted during design. No health professional has reviewed them. They are not clinical guidance: they must be reviewed and validated by professionals before any use with people.</p>
+    <div class="bloques"><div><h3>Intended population</h3><p>People with loss or severe limitation of upper-limb function who retain voluntary jaw control. For example:</p><ul><li>Cervical spinal cord injury</li><li>Neuromuscular disease</li><li>Multiple sclerosis</li><li>Long-term effects of stroke</li><li>Bilateral upper-limb absence</li></ul></div><div><h3>Functional requirements</h3><p>Abilities the design assumes, which must be assessed for each person. Any future testing will require continuous supervision.</p><ul><li>Voluntary, differentiated bite control</li><li>Sufficient tongue strength to release the mouthpiece</li><li>Ability to communicate discomfort</li><li>Sufficient head control</li></ul></div><div><h3>Precautions and possible contraindications</h3><p>Situations in which use may be inadvisable:</p><ul><li>Dysphagia or risk of aspiration</li><li>Bite reflex or involuntary jaw movements</li><li>Uncontrolled epilepsy</li><li>Temporomandibular disorders or unstable teeth</li><li>Implanted devices sensitive to magnetic fields</li><li>Hypersensitivity to the materials</li><li>Cervical instability or orthosis</li><li>Tracheostomy or mechanical ventilation</li><li>Tongue weakness or bulbar involvement</li><li>Fragile skin or reduced sensation under the support</li><li>Autonomic dysreflexia</li></ul></div><div><h3>Interdisciplinary assessment</h3><p>Input needed to define a protocol for use:</p><ul><li>Occupational therapy: access, positioning and training</li><li>Speech-language pathology: swallowing and orofacial motor function</li><li>Dentistry: occlusion, dentition and temporomandibular joint</li><li>Physical and rehabilitation medicine: suitability and follow-up</li></ul></div></div>
+    <div class="dos alto" id="especificaciones"><h2>Design specifications</h2><table class="tabla"><tbody><tr><th scope="row">Control method</th><td>Bite pressure, unilateral and bilateral</td></tr><tr><th scope="row">Connectivity</th><td>Bluetooth Low Energy, keyboard profile</td></tr><tr><th scope="row">Processor</th><td>ESP32-C3</td></tr><tr><th scope="row">Power</th><td>USB-C, 5 V, no battery</td></tr><tr><th scope="row">Estimated mass</th><td>183 g</td></tr><tr><th scope="row">Structural material</th><td>PETG, 7 components for 3D printing</td></tr><tr><th scope="row">Bite elements</th><td>Silicone, replaceable. Final material subject to biocompatibility evaluation</td></tr><tr><th scope="row">Long activation</th><td>From 600 ms, adjustable</td></tr><tr><th scope="row">Structural safety factor</th><td>2.6 or higher at 20 N, in simulation</td></tr><tr><th scope="row">Release force</th><td>1.1 to 1.5 N, in simulation</td></tr></tbody></table></div>
   </section>
 
-  <section class="blanca nombre">
-    <div class="dos" style="align-items:center">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#morsa"/></svg>
-      <p class="grande">Morsa is Spanish for walrus: its two loops stick out like tusks. And you control it with short and long bites, like signals in Morse code.</p>
-    </div>
+  <section class="blanca hielo" id="seguridad">
+    <h2>Safety governs every stage</h2>
+    <p class="entrada">Morsa has not been evaluated in people and must not be used in the mouth. These are the priority risks, the design measures and the verification still required.</p>
+    <ul class="riesgos"><li><h3>Breakage of a bite element, with risk of choking or aspiration</h3><dl><dt>Measure</dt><dd>Internal retention cord and mechanical clamp.</dd><dt>Verification required</dt><dd>Deliberate cutting and pull testing.</dd></dl></li><li><h3>Inability to release the mouthpiece</h3><dl><dt>Measure</dt><dd>Low-force magnetic coupling.</dd><dt>Verification required</dt><dd>Repeated measurement, with a target below 2 N.</dd></dl></li><li><h3>Magnet ingestion</h3><dl><dt>Measure</dt><dd>Magnets encapsulated in the polymer.</dd><dt>Verification required</dt><dd>Drop and fatigue testing.</dd></dl></li><li><h3>Interference with implanted devices</h3><dl><dt>Measure</dt><dd>Prior exclusion based on medical history.</dd><dt>Verification required</dt><dd>Magnetic field measurement and specialist advice.</dd></dl></li><li><h3>Hygiene and material compatibility</h3><dl><dt>Measure</dt><dd>Replaceable bite elements for individual use.</dd><dt>Verification required</dt><dd>Biological evaluation and cleaning protocol.</dd></dl></li><li><h3>Failure or loss of connection</h3><dl><dt>Measure</dt><dd>Morsa does not replace an emergency call system.</dd><dt>Verification required</dt><dd>Failure analysis of hardware and software.</dd></dl></li></ul>
   </section>
 
-  <section class="participar" id="participar">
-    <h2>We need more people</h2>
-    <ul class="roles">
-      <li><h3>A 3D printer</h3><p>To make a seven-part model, for display only. PLA with low infill is fine.</p></li>
-      <li><h3>Your experience</h3><p>If you can’t use your hands, or you support someone who can’t, tell us what would help.</p></li>
-      <li><h3>A clinical eye</h3><p>Dentists, speech therapists and occupational therapists who can tell us what’s wrong.</p></li>
-      <li><h3>Technical hands</h3><p>Electronics, pressure sensors, 3D design and testing with different TVs.</p></li>
-    </ul>
-    <p id="contacto" class="grande"><noscript>Turn on JavaScript to see the contact details.</noscript></p>
+  <section class="blanca" id="programa">
+    <div class="dos"><h2>Development program</h2><ol class="fases"><li class="hecho"><h3>Design and simulation</h3><p>3D model, control logic and computational analysis.</p><span>First iteration</span></li><li class="curso"><h3>Bench prototype</h3><p>Electronics, connectivity and force measurement, without contact with people.</p><span>In preparation</span></li><li class=""><h3>Clinical and risk review</h3><p>Interdisciplinary assessment, risk analysis and regulatory classification.</p><span>Pending</span></li><li class=""><h3>Usability study</h3><p>With users, informed consent and ethics committee approval.</p><span>Pending</span></li><li class=""><h3>Regulatory assessment</h3><p>According to the requirements of each country’s health authority.</p><span>Pending</span></li></ol></div>
+    <div class="dos alto"><h2>Reference framework</h2><div><p>Standards and principles that guide the next stages. Listing them does not imply certification or conformity.</p><ul class="normas"><li><strong>ISO 14971</strong><span>Risk management for medical devices</span></li><li><strong>IEC 62366-1</strong><span>Usability engineering</span></li><li><strong>ISO 10993-1</strong><span>Biological evaluation of materials</span></li><li><strong>IEC 60601-1</strong><span>Electrical safety</span></li><li><strong>ISO 9999</strong><span>Classification of assistive products</span></li><li><strong>CRPD, United Nations</strong><span>Rights of persons with disabilities</span></li></ul></div></div>
+    <div class="dos alto" id="preguntas"><h2>Frequently asked questions</h2><div class="preguntas"><details><summary>Is Morsa available?</summary><p>No. It is a design-stage project: it is not sold or supplied for personal use.</p></details><details><summary>Does it require surgery or an implant?</summary><p>No. It is an external device with silicone elements that sit between the teeth.</p></details><details><summary>Which devices would it work with?</summary><p>It is designed for devices that accept Bluetooth keyboards. Compatibility with each television and application has yet to be verified.</p></details><details><summary>Can it be used to call for help in an emergency?</summary><p>It must not be the only means. Users always need an independent call system.</p></details><details><summary>How much will it cost?</summary><p>There is no price yet. The design uses 3D printing and general-purpose components to keep costs low.</p></details></div></div>
+    <div class="origen"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#morsa"/></svg><p>Morsa is Spanish for walrus. The name refers to the two bite elements, which recall a walrus’s tusks, and to Morse code, which also combines short and long signals.</p></div>
+  </section>
+
+  <section class="participar" id="colaborar">
+    <h2>Institutional collaboration</h2>
+    <p class="entrada">Morsa is seeking institutions, professionals and users to contribute to rigorous, responsible development.</p>
+    <ul class="roles"><li><h3>Rehabilitation centers and universities</h3><p>Technical review, protocol design and future usability studies.</p></li><li><h3>Health professionals</h3><p>Suitability criteria, oral safety, positioning and training.</p></li><li><h3>People with disabilities and their organizations</h3><p>Participation in design decisions from now on.</p></li><li><h3>Manufacturing and funding</h3><p>3D printing, testing laboratories, components and financial support.</p></li></ul>
+    <p id="contacto" class="grande"><noscript>Enable JavaScript to view the contact details.</noscript></p>
+  </section>
+
+  <section class="blanca" id="referencias" style="padding-block:clamp(56px,7vw,96px)">
+    <div class="dos"><h2 style="font-size:1.6rem;letter-spacing:-.02em">References</h2><ol class="refs"><li id="ref-1"><span lang="en">Anderson KD. Targeting recovery: priorities of the spinal cord-injured population. J Neurotrauma. 2004;21(10):1371-83.</span> <a href="https://doi.org/10.1089/neu.2004.21.1371">doi.org/10.1089/neu.2004.21.1371</a></li><li id="ref-2"><span lang="en">World Health Organization. Spinal cord injury. Fact sheet.</span> <a href="https://www.who.int/news-room/fact-sheets/detail/spinal-cord-injury">www.who.int/news-room/fact-sheets/detail/spinal-cord-injury</a></li><li id="ref-3"><span lang="en">World Health Organization. Assistive technology. Fact sheet.</span> <a href="https://www.who.int/news-room/fact-sheets/detail/assistive-technology">www.who.int/news-room/fact-sheets/detail/assistive-technology</a></li></ol></div>
   </section>
 </main>
-<footer><span>Made in Argentina by Facu Ortigosa</span><span>Updated December 29, 2026</span></footer>
+
+<footer><p>This website is for information only and does not constitute medical advice. Morsa is a design-stage project and has not been authorized by any health authority.</p><p>This site can be navigated by keyboard and respects reduced-motion settings.</p><div><span>Made in Argentina by Facu Ortigosa</span><span>Updated December 29, 2026</span></div></footer>
 
 <script>
-  // El mail se arma acá para que lo lean menos robots de correo basura.
-  // Para usar un formulario: const CONTACTO = 'https://forms.gle/...';
+  window.TEXTOS = {"decimal":".","voz":"en","impresion":["Seven structural components on a single print bed.","Built layer by layer, designed to need no supports.","Programmed pause at 15.2 mm to insert the magnets.","The magnets are encapsulated in the polymer.","End of simulation: seven components, an estimated 152 g of PETG."],"ensayo":{"boquilla":"Forward load at the tip of the shield.","soporte":"Forward load applied at the mouthpiece.","brazo":"Lateral load applied at the mouthpiece.","caja":"Lateral load applied at the mouthpiece, with the module fixed to the head support."},"masDe":"over 20","supera":"Exceeds the estimated load limit: component failure is predicted.","bajo":"Below the minimum design safety factor (2.0).","cumple":"Meets the minimum design safety factor (2.0).","iman":["Move the slider to apply force.","Coupling stable.","Separation begins.","Mouthpiece released. It remains suspended from the air tubes."],"comando":{"IZQUIERDA":"Left","DERECHA":"Right","OK":"Select","ARRIBA":"Up","ABAJO":"Down","VOLVER":"Back","PAUSA":"Control paused","REACTIVAR":"Control active"},"fase":{"corta":"Short activation","larga":"Long activation","sostenida":"Over 3 seconds"},"reproduciendo":"Playing","pausado":"Paused","subtitulo":"Subtitles are on.","mensaje":"Spoken message","si":"On","no":"Off","tele":["Night Train","Downriver","Small Island","The Watchmaker","High Range","The Pitch","Neighbors","Storm"],"voces":["I am in pain","I need help","I am thirsty","I want to change position","Yes","No","Thank you","I want to rest"],"casa":["Main light","Lamp","Blinds","Fan","Heating","Music","Television","Intercom"]};
+  // El mail se arma aca para que lo lean menos robots de correo basura.
+  // Para usar un formulario: reemplazar la linea de CONTACTO por su enlace.
   const MAIL = ['facu_ortigosa', 'hotmail.com'].join('@');
-  const CONTACTO = `mailto:${MAIL}?subject=${encodeURIComponent('I want to help with Morsa')}`;
-  const lugar = document.getElementById('contacto');
-  const boton = Object.assign(document.createElement('a'), { className: 'pastilla llena', href: CONTACTO, textContent: 'Write to us' });
-  const texto = Object.assign(document.createElement('span'), { textContent: MAIL });
-  lugar.replaceChildren(boton, texto);
+  const CONTACTO = `mailto:${MAIL}?subject=${encodeURIComponent("Collaboration with Morsa")}`;
+  document.getElementById('contacto').replaceChildren(
+    Object.assign(document.createElement('a'), { className: 'pastilla llena', href: CONTACTO, textContent: "Contact the project" }),
+    Object.assign(document.createElement('span'), { textContent: MAIL }));
+  // Si el navegador esta en otro de los idiomas disponibles, lo sugiere una sola vez.
+  try {
+    const otros = {"es":["index.html","es","Ver en español","Cerrar"],"pt":["pt.html","pt-BR","Ver em português","Fechar"]};
+    const otro = otros[(navigator.language || '').slice(0, 2)];
+    if (otro && !sessionStorage.morsaIdioma && !document.referrer.startsWith(location.origin)) {
+      const caja = Object.assign(document.createElement('div'), { className: 'sugerencia', lang: otro[1] });
+      const cerrar = Object.assign(document.createElement('button'), { type: 'button', textContent: '×' });
+      cerrar.setAttribute('aria-label', otro[3]);
+      cerrar.onclick = () => { caja.remove(); sessionStorage.morsaIdioma = 1; };
+      caja.append(Object.assign(document.createElement('a'), { href: otro[0], textContent: otro[2] }), cerrar);
+      document.body.append(caja);
+      addEventListener('scroll', () => scrollY > innerHeight * 0.4 && caja.remove(), { passive: true });
+    }
+  } catch {}
 </script>
 <script src="modelo.js"></script>
-<script src="visor.js"></script>
+<script src="visor.js?v=c0b8a9df47"></script>
 </body>
 </html>
